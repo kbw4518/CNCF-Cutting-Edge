@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script src="{{ url_for('static', filename='theme.js', v='1') }}" blocking="render"></script>
+  <meta name="description" content="个人云原生研究工作台：技术动态、模型发布、论文和需求线索。">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>{{ {'brief':'今日必读','saved':'我的收藏','search':'全局搜索','overview':'研究热榜','feed':'按需查看','conferences':'会议论文','cloud_conferences':'云原生会议','papers':'全部论文','events':'北京活动','demands':'需求发现','sources':'信息源','personalization':'研究画像'}.get(mode, '研究雷达') }} · 云原生前沿</title>
+  <link rel="icon" href="{{ url_for('static', filename='radar.svg', v='3') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css', v='24') }}">
+  {% if mode == 'cloud_conferences' %}<link rel="stylesheet" href="{{ url_for('static', filename='cloud_conferences.css', v='guide-6') }}">{% endif %}
+  <link rel="expect" href="#main-content" blocking="render">
+  <script defer src="{{ url_for('static', filename='app.js', v='workspace-12') }}"></script>
+</head>
+<body class="page-{{ mode }}" data-running="{{ '1' if running else '0' }}" data-run="{{ last_run.get('started', '') }}" data-ai-running="{{ '1' if ai_status.running else '0' }}" data-ai-run="{{ ai_status.last.get('started','') }}:{{ ai_status.last.get('status','') }}:{{ ai_status.last_result.get('finished','') }}" data-ranking-revision="{{ ranking_status.get('revision', '') }}">
+{% from '_icons.html' import icon %}
+{% macro nav_link(key, href, label, glyph) %}
+{% set alert = nav_alerts.get(key) if nav_alerts is defined else '' %}
+<a href="{{ href }}"{% if mode == key %} aria-current="page"{% endif %}{% if alert %} title="{{ alert }}"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span>{% if alert %}<i class="nav-alert-dot" aria-label="{{ alert }}"></i>{% endif %}</a>
+{% endmacro %}
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="workspace-nav">
+  <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='radar.svg', v='3') }}" alt="" width="34" height="34"><span>云原生前沿<small>Research Radar</small></span></a>
+  <button class="nav-toggle" type="button" aria-controls="workspace-links" aria-expanded="false" aria-label="导航菜单" hidden>{{ icon('menu') }}</button>
+  <nav id="workspace-links" aria-label="主导航">
+    <div class="nav-group"><span>前沿动态</span>
+      {{ nav_link('brief', url_for('daily_brief'), '今日必读', 'lightbulb') }}
+      {{ nav_link('overview', url_for('index'), '研究热榜', 'chart') }}
+      {{ nav_link('feed', url_for('index', view='all'), '按需查看', 'search') }}
+      {{ nav_link('saved', url_for('saved_items'), '我的收藏', 'star') }}
+      {% if demands_enabled %}{{ nav_link('demands', url_for('demand_discovery'), '需求发现', 'lightbulb') }}{% endif %}
+    </div>
+    {% if paper_library_enabled %}<div class="nav-group"><span>论文库</span>
+      {{ nav_link('conferences', url_for('conference_library'), '年度会议论文', 'graduation') }}
+      {{ nav_link('papers', url_for('papers_library'), '全部论文', 'files') }}
+    </div>{% endif %}
+    <div class="nav-group"><span>工作台</span>
+      {% if cloud_conferences_enabled %}{{ nav_link('cloud_conferences', url_for('cloud_conferences'), '云原生会议', 'calendar') }}{% endif %}
+      {% if events_enabled %}{{ nav_link('events', url_for('beijing_events'), '北京活动', 'calendar') }}{% endif %}
+      {{ nav_link('sources', url_for('sources'), '信息源', 'rss') }}
+      {{ nav_link('personalization', url_for('personalization'), '研究画像', 'settings') }}
+    </div>
+  </nav>
+  <div class="nav-foot">
+    <div><span class="status-dot" aria-hidden="true"></span>本地工作台</div>
+    {% if daily_at %}<small>每日 {{ daily_at }} 自动检查</small>{% endif %}
+  </div>
+</header>
+<div class="workspace">
+<div class="workspace-bar"><div class="wrap">
+  <span class="workspace-crumb">{{ '论文库' if mode in ('papers','conferences') else '前沿动态' if mode in ('brief','saved','search','overview','feed','demands') else '工作台' }}</span>
+  <form class="global-search-form" method="get" action="{{ url_for('global_search') }}">{{ icon('search') }}<input id="global-search-input" name="q" value="{{ query if mode == 'search' else '' }}" placeholder="搜索动态、论文、需求、会议… (/)" aria-label="全局搜索"></form>
+  <div class="workspace-bar-tools">
+    <time datetime="{{ today.date().isoformat() if today.date is defined else today.isoformat() }}">{{ icon('calendar') }} {{ today.strftime('%Y.%m.%d') }}</time>
+    <button type="button" class="icon-btn" id="theme-toggle" title="切换深浅主题" aria-label="切换深浅主题"><span class="theme-icon-light">{{ icon('moon') }}</span><span class="theme-icon-dark">{{ icon('sun') }}</span></button>
+    <button type="button" class="icon-btn kbd-trigger" popovertarget="kbd-help" title="键盘快捷键 (?)" aria-label="键盘快捷键">?</button>
+  </div>
+</div></div>
+<main class="wrap" id="main-content" tabindex="-1">
+  <header class="intro">
+    <div><h1>{% block title %}研究雷达{% endblock %}</h1><div class="page-context">{% block subtitle %}{% endblock %}</div></div>
+    {% block page_action %}{% if mode in ('overview', 'sources') %}<form class="collect-form" method="post" action="{{ url_for('collect') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button id="collect-button" class="primary" {{ 'disabled' if running or ai_status.running or ranking_status.get('running') or library_running|default(false) }}>{{ activity.collect_label }}</button><small class="collection-time">{% if last_run.get('finished') %}更新于 {{ last_run.finished|localtime }}{% endif %}</small></form>{% endif %}{% endblock %}
+  </header>
+  {% block operational_notices %}{% endblock %}
+  {% block content %}{% endblock %}
+</main>
+<div class="inspection-panel kbd-panel" id="kbd-help" popover role="dialog" aria-labelledby="kbd-help-title">
+  <header><h2 id="kbd-help-title">键盘快捷键</h2><button class="inspection-close" type="button" popovertarget="kbd-help" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  <dl class="kbd-list">
+    <div><dt><kbd>/</kbd></dt><dd>聚焦全局或页内搜索</dd></div>
+    <div><dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>下一条 / 上一条卡片</dd></div>
+    <div><dt><kbd>o</kbd></dt><dd>展开或收起当前卡片详情</dd></div>
+    <div><dt><kbd>Enter</kbd></dt><dd>新标签页打开当前卡片原文</dd></div>
+    <div><dt><kbd>r</kbd></dt><dd>标为已读 / 取消已读</dd></div>
+    <div><dt><kbd>s</kbd></dt><dd>收藏 / 取消收藏</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>打开或关闭快捷键说明</dd></div>
+  </dl>
+</div>
+</div>
+</body>
+</html>

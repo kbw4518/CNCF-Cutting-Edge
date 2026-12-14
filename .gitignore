@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.tmp/
+.vscode/
+.idea/
+*.lnk
+
+# 忽略本机运行数据库、密钥与日志，仅保留目录结构说明
+data/*
+!data/README.md
+
+# 忽略本地自动导出的采集原文与补充论文 PDF（防版权风险与仓库膨胀），仅保留目录说明
+materials/*
+!materials/README.md
+
+# 忽略本地历史调试与实测过程报告
+reports/

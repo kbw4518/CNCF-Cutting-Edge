@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}全局搜索：{{ query }}{% else %}全局搜索与主题聚合{% endif %}{% endblock %}
+{% block subtitle %}跨资讯、论文、开源需求、云原生会议与北京活动一站检索{% endblock %}
+{% block content %}
+<form class="filters global-search-page-form" method="get" action="{{ url_for('global_search') }}">
+  <div class="filter-search-row">
+    <label class="search">{{ icon('search') }}<input id="global-search-input" name="q" value="{{ query }}" placeholder="输入关键词、项目名或论文主题（按 / 快速聚焦）" aria-label="全局搜索" autofocus></label>
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <button class="primary" type="submit">搜索</button>
+    {% if query %}<a class="subtle" href="{{ url_for('global_search') }}">清空</a>{% endif %}
+  </div>
+</form>
+
+{% if quick_topics or quick_keywords %}
+<section class="hub-topic-bar" aria-label="快捷主题聚合">
+  <span class="hub-topic-label">一键聚合：</span>
+  {% for topic in quick_topics %}<a class="hub-chip {{ 'active' if query == topic }}" href="{{ url_for('global_search', q=topic) }}">{{ topic }}</a>{% endfor %}
+  {% for kw in quick_keywords %}<a class="hub-chip subtle-chip {{ 'active' if query == kw }}" href="{{ url_for('global_search', q=kw) }}">{{ kw }}</a>{% endfor %}
+</section>
+{% endif %}
+
+{% if query %}
+<nav class="range-tabs" aria-label="按模块筛选">
+  {% for key, label in [('all','全部 (' ~ total_hits ~ ')'), ('news','动态 (' ~ counts.news ~ ')'), ('papers','论文 (' ~ counts.papers ~ ')'), ('demands','需求 (' ~ counts.demands ~ ')'), ('conferences','会议议程 (' ~ counts.conferences ~ ')'), ('events','北京活动 (' ~ counts.events ~ ')')] %}
+  <a class="{{ 'active' if scope == key }}" href="{{ url_for('global_search', q=query, scope=key) }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if total_hits == 0 %}
+<div class="empty"><h2>未找到与「{{ query }}」相关的内容</h2><p>可以尝试更短的英文/中文关键词，例如 <code>sandbox</code>、<code>KV Cache</code>、<code>MCP</code>。</p></div>
+{% else %}
+
+{% if results.news %}
+<section class="search-group">
+  <header class="hub-panel-head"><h2>技术与开源动态 · {{ counts.news }} 条</h2>{% if counts.news > results.news|length %}<a href="{{ url_for('global_search', q=query, scope='news') }}">查看全部 →</a>{% endif %}</header>
+  <ul class="hub-list">
+    {% for item in results.news %}
+    <li class="brief-item {{ 'is-read' if item.read }}">
+      <div class="brief-item-top"><a class="brief-item-title" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.ai.title if item.ai and item.ai.confidence != 'low' else item.title }}</a>{% if item.ai %}{% set score_tier = 'score-high' if item.ai.score >= 85 else 'score-mid' if item.ai.score >= 70 else 'score-low' %}<strong class="hub-score {{ score_tier }}">{{ item.ai.score }}</strong>{% endif %}</div>
+      <p class="brief-item-summary">{{ item.ai.summary if item.ai else item.summary[:180] }}</p>
+      <div class="brief-item-meta"><span>{{ item.source }} · {{ item.date|localtime }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.papers %}
+<section class="search-group">
+  <header class="hub-panel-head"><h2>论文库 · {{ counts.papers }} 篇</h2>{% if counts.papers > results.papers|length %}<a href="{{ url_for('global_search', q=query, scope='papers') }}">查看全部 →</a>{% endif %}</header>
+  <ul class="hub-list">
+    {% for paper in results.papers %}
+    <li class="brief-item">
+      <div class="brief-item-top"><a class="brief-item-title" href="{{ paper.url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>{% if paper.ai %}{% set score_tier = 'score-high' if paper.ai.score >= 85 else 'score-mid' if paper.ai.score >= 70 else 'score-low' %}<strong class="hub-score {{ score_tier }}">{{ paper.ai.score }}</strong>{% endif %}</div>
+      <p class="brief-item-summary">{{ paper.ai.reason if paper.ai else paper.summary[:180] }}</p>
+      <div class="brief-item-meta"><span>{{ paper.sources|join(' · ') }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.demands %}
+<section class="search-group">
+  <header class="hub-panel-head"><h2>开源需求线索 · {{ counts.demands }} 条</h2>{% if counts.demands > results.demands|length %}<a href="{{ url_for('global_search', q=query, scope='demands') }}">查看全部 →</a>{% endif %}</header>
+  <ul class="hub-list">
+    {% for row in results.demands %}
+    <li class="brief-item">
+      <div class="brief-item-top"><a class="brief-item-title" href="{{ row.url }}" target="_blank" rel="noopener noreferrer">{{ row.title }}</a><span class="hub-tag">{{ row.source_name }}</span></div>
+      <p class="brief-item-summary">{{ row.evidence or row.excerpt[:180] }}</p>
+      <div class="brief-item-meta"><span>{{ row.demand_kind }} · {{ row.updated|localtime }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.conferences %}
+<section class="search-group">
+  <header class="hub-panel-head"><h2>云原生会议演讲 · {{ counts.conferences }} 场</h2>{% if counts.conferences > results.conferences|length %}<a href="{{ url_for('global_search', q=query, scope='conferences') }}">查看全部 →</a>{% endif %}</header>
+  <ul class="hub-list">
+    {% for talk in results.conferences %}
+    <li class="brief-item">
+      <div class="brief-item-top"><a class="brief-item-title" href="{{ url_for('cloud_conferences', event_id=talk.event_id, session=talk.id) }}">{{ talk.title }}</a><span class="hub-tag">{{ talk.event_name }}</span></div>
+      {% if talk.summary %}<p class="brief-item-summary">{{ talk.summary[:180] }}</p>{% endif %}
+      <div class="brief-item-meta"><span>{{ talk.people|join('、') }}</span><span>{{ talk.tracks|join(' / ') }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if results.events %}
+<section class="search-group">
+  <header class="hub-panel-head"><h2>北京线下活动 · {{ counts.events }} 场</h2></header>
+  <ul class="hub-list">
+    {% for ev in results.events %}
+    <li class="brief-item">
+      <div class="brief-item-top"><a class="brief-item-title" href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">{{ ev.title }}</a><span class="hub-tag">{{ ev.date_label }}</span></div>
+      <div class="brief-item-meta"><span>{{ ev.venue }}</span><span>{{ ev.fee_label }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% endif %}
+{% endif %}
+{% endblock %}

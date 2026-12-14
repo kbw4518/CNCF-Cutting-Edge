@@ -1,0 +1,343 @@
+{
+  "verified_on": "2026-11-09",
+  "sources": [
+    {
+      "id": "cncf-beijing",
+      "name": "CNCF · KCD Beijing",
+      "url": "https://community2.cncf.io/kcd-beijing/",
+      "parser": "bevy",
+      "enabled": true,
+      "authority": 100,
+      "hosts": [
+        "www.huodongxing.com"
+      ],
+      "coverage": "社区官方目录；检查当前与页面公开的往期活动。",
+      "verification": "两轮目录与详情测试通过；最近发现 3 条，解析 3 条，保留 0 条。已验证目录和 KCD Beijing + vLLM 2026 详情；当前没有即将举行活动。"
+    },
+    {
+      "id": "gdg-beijing",
+      "name": "GDG 北京",
+      "url": "https://gdg.community.dev/gdg-beijing/",
+      "parser": "bevy",
+      "enabled": true,
+      "authority": 100,
+      "hosts": [
+        "www.huodongxing.com"
+      ],
+      "coverage": "社区官方活动页；报名票价补查官方链接指向的活动行。",
+      "verification": "两轮目录与详情测试通过；最近发现 5 条，解析 5 条，保留 1 条。已验证 DevFest 2026 活动详情与报名页，可取得零元票。",
+      "company": "google"
+    },
+    {
+      "id": "waytoagi",
+      "name": "WaytoAGI Events",
+      "url": "https://events.waytoagi.com/api/events",
+      "page_url": "https://events.waytoagi.com/",
+      "parser": "waytoagi",
+      "enabled": true,
+      "authority": 85,
+      "coverage": "使用平台明确公开的完整活动列表 API，仅检查北京条目；不访问登录、票券或用户资料接口。",
+      "verification": "两轮目录与详情测试通过；最近发现 10 条，解析 10 条，保留 9 条。已验证列表 138 条、北京相关 10 条及活动详情、截止日期和审核字段。"
+    },
+    {
+      "id": "lianpu-beijing",
+      "name": "联谱 · 北京活动",
+      "url": "https://lianpu.com/city/beijing",
+      "parser": "jsonld",
+      "detail_pattern": "^/event/[^/]+$",
+      "enabled": true,
+      "authority": 60,
+      "coverage": "补充发现渠道；检查当前北京目录页，不保证覆盖全市。费用和时间可能与官网不同，逐项保留出处。",
+      "verification": "两轮目录与详情测试通过；最近发现 50 条，解析 50 条，保留 37 条。已验证北京目录与 Agent、GOTC 等详情，可提取日期、地点及部分标价。"
+    },
+    {
+      "id": "huodongxing-beijing",
+      "name": "活动行 · 北京 AI",
+      "url": "https://www.huodongxing.com/events?city=%E5%8C%97%E4%BA%AC&tag=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD",
+      "parser": "hdx",
+      "enabled": false,
+      "authority": 90,
+      "coverage": "验证码时停止读取，不绕过验证、不自动登录；旧活动保留并标记待确认，可从官方社区渠道补充。",
+      "verification": "本次先成功解析 20/20 条详情，复测仅 7/20，其余遇到验证码、登录跳转或解析失败；无法稳定自动采集，已转为人工核对，保留已有资料。"
+    },
+    {
+      "id": "thinkinai",
+      "name": "ThinkInAI · 极客夜话",
+      "url": "https://www.thinkinai.org/events",
+      "parser": "jsonld",
+      "detail_pattern": "^/events/geek-night-[0-9]+$",
+      "enabled": true,
+      "authority": 45,
+      "hosts": [
+        "thinkinai.org"
+      ],
+      "coverage": "社区成员共建展示站，自述非官方；仅作活动线索，报名与最终安排须核对主办方。",
+      "verification": "两轮目录与详情测试通过；最近发现 6 条，解析 6 条，保留 5 条。目录和第十期详情可解析；旧文章写 11/28，当前活动页写 11/29，以活动详情为采集依据。"
+    },
+    {
+      "id": "ai-tinkerers",
+      "name": "AI Tinkerers · Beijing",
+      "url": "https://beijing.aitinkerers.org/",
+      "parser": "monitor",
+      "enabled": true,
+      "authority": 95,
+      "coverage": "社区官方北京站；无 Event 元数据时仅报告未见活动，不凭宣传文案生成活动。",
+      "verification": "两轮目录监测（当前无可识别北京活动，未验证新活动详情）测试通过；最近发现 0 条，解析 0 条，保留 0 条。页面可读，当前没有可识别的北京活动日期；社区说明面向有实际 AI 项目的构建者。"
+    },
+    {
+      "id": "kaiyuanshe",
+      "name": "开源社 / COSCon",
+      "url": "https://kaiyuanshe.cn/events",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮页面均可读，但目录显示加载中与 0 项；另查活动日历仍未取得实际活动数据。静态空页面不等于没有活动。"
+    },
+    {
+      "id": "gotc",
+      "name": "OSChina · GOTC 官网",
+      "url": "https://gotc.oschina.net/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，只有动态应用框架，未取得活动列表、起止日期和票种；需人工打开官网。"
+    },
+    {
+      "id": "oschina",
+      "name": "OSChina 活动",
+      "url": "https://www.oschina.net/event",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，静态响应为应用框架，未取得活动目录；需人工查看。"
+    },
+    {
+      "id": "bagevent",
+      "name": "百格活动",
+      "url": "https://www.bagevent.com/index",
+      "parser": "bagevent",
+      "enabled": true,
+      "authority": 85,
+      "verification": "两轮目录与详情测试通过；最近发现 4 条，解析 4 条，保留 1 条。首页与 AI 数据大会详情可读，取得北京场地、2026-11-24 活动时间及免费标注。公开搜索接口实测未正确应用城市筛选，暂不使用。",
+      "coverage": "发现范围为官网首页推荐活动，非全站目录。逐条核验北京场地与活动时间；票价只取详情公开标注，图片内门槛需人工补充。"
+    },
+    {
+      "id": "cncf-old",
+      "name": "CNCF 北京旧社区地址",
+      "url": "https://community.cncf.io/beijing/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "旧地址跳转至 dormant 页面后 HTTP 404；已改用 KCD Beijing 新社区地址。",
+      "retired": true
+    },
+    {
+      "id": "tencent-salon",
+      "name": "腾讯云 · 北京开发者沙龙",
+      "company": "tencent",
+      "url": "https://cloud.tencent.com/developer/salon/activities?city=1001&type=1",
+      "parser": "tencent",
+      "enabled": true,
+      "authority": 100,
+      "coverage": "官方北京线下目录当前页，最多 20 条；不保证全部历史活动。",
+      "verification": "两轮目录与详情测试通过；最近发现 20 条，解析 20 条，保留 6 条。已验证北京 city=1001、线下 type=1 及 3 场未来活动详情；分别保留报名中、需审核和已满状态，未公开票价不推断免费。"
+    },
+    {
+      "id": "microsoft-reactor",
+      "name": "微软 · Microsoft Reactor",
+      "company": "microsoft",
+      "url": "https://developer.microsoft.com/reactor/api/events",
+      "page_url": "https://developer.microsoft.com/zh-cn/reactor/",
+      "parser": "reactor",
+      "enabled": true,
+      "authority": 100,
+      "coverage": "遍历官方公开 API 全部分页，按北京地点及现场形式筛选；当前无匹配也持续监测。",
+      "verification": "两轮目录监测（当前无可识别北京活动，未验证新活动详情）测试通过；最近发现 0 条，解析 0 条，保留 0 条。已验证全球 113 条、13 页的公开 API、分页和现场形式字段；当前北京现场匹配 0 条，不把线上直播当北京线下活动。"
+    },
+    {
+      "id": "segmentfault",
+      "name": "SegmentFault 思否 · 开发者活动",
+      "url": "https://segmentfault.com/events",
+      "parser": "segmentfault",
+      "enabled": true,
+      "authority": 75,
+      "coverage": "当前公开全国目录中筛选北京线下项；补充 Meetup、开源课堂、技术沙龙，未验证全部历史分页。",
+      "verification": "两轮目录与详情测试通过；最近发现 3 条，解析 3 条，保留 2 条。已验证目录中的北京线下标签、完整活动日期及鸿蒙 Meetup 详情；详情发布时间不作活动时间。"
+    },
+    {
+      "id": "aliyun-events",
+      "name": "阿里云 · 开发者社区",
+      "company": "alibaba",
+      "url": "https://developer.aliyun.com/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮可读开发者社区文章和导航，但未取得可逐条核对日期、北京场地和费用的活动目录；当前仅人工查看。"
+    },
+    {
+      "id": "modelscope-events",
+      "name": "魔搭 · 开源模型社区",
+      "company": "alibaba",
+      "url": "https://modelscope.cn/community",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，只有动态页面框架，未取得公开活动目录与详情数据。"
+    },
+    {
+      "id": "huaweicloud-events",
+      "name": "华为云 · 开发者活动",
+      "company": "huawei",
+      "url": "https://developer.huaweicloud.com/events",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，只有活动页框架，未取得可解析的北京活动与报名详情。"
+    },
+    {
+      "id": "paddle-events",
+      "name": "百度飞桨 · AI Studio 社区",
+      "company": "baidu",
+      "url": "https://aistudio.baidu.com/community",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，静态响应只有社区应用框架，活动数据需浏览器加载，当前未接入。"
+    },
+    {
+      "id": "volcengine-events",
+      "name": "火山引擎 · Agent 开发者社区",
+      "company": "bytedance",
+      "url": "https://developer.volcengine.com/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮可读社区文章，但未取得带可靠日期、北京场地及报名信息的活动目录；不能将文章发布日期当活动日期。"
+    },
+    {
+      "id": "aws-events",
+      "name": "亚马逊 AWS · 官方活动",
+      "company": "aws",
+      "url": "https://aws.amazon.com/cn/events/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮可读官方活动导航；另查“探索活动”页未取得北京活动条目，其结构化数据是面包屑与 FAQ，并非 Event。当前人工查看。"
+    },
+    {
+      "id": "juejin-events",
+      "name": "稀土掘金 · 开发者活动",
+      "company": "bytedance",
+      "url": "https://juejin.cn/events",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮可读导航与动态占位，未取得可核验的活动条目与报名详情。"
+    },
+    {
+      "id": "datawhale-events",
+      "name": "Datawhale · 学习社区",
+      "company": "",
+      "url": "https://www.datawhale.cn/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮 HTTP 200，静态响应只有应用框架，未取得活动目录与活动时间。"
+    },
+    {
+      "id": "huodongjia",
+      "name": "活动家 · 北京会议",
+      "url": "https://www.huodongjia.com/",
+      "parser": "huodongjia",
+      "enabled": true,
+      "authority": 80,
+      "coverage": "检查官网首页公开推荐中的北京活动，非全站目录。详情读取公开活动 JSON，保留完整票种、价格和购票条件；商业大会较多。",
+      "verification": "两轮目录与详情测试通过；最近发现 6 条，解析 6 条，保留 4 条。已验证推荐目录与 AI Maker Summit 2026 北京站详情，可读取名称、起止日期、场地和 399—599 元票种。"
+    },
+    {
+      "id": "meetup-beijing",
+      "name": "Meetup · 北京 AI / 开源聚会",
+      "url": "https://www.meetup.com/find/?location=cn--Beijing&keywords=AI",
+      "parser": "jsonld",
+      "detail_pattern": "^https://www\\.meetup\\.com/[^/]+/events/\\d+/",
+      "enabled": true,
+      "authority": 85,
+      "coverage": "检查 AI 关键词的北京公开发现页，非所有关键词及全部分页。详情读取 Event 元数据和公开介绍；未列票价时保持未知，不推断免费。",
+      "verification": "两轮目录与详情测试通过；最近发现 12 条，解析 12 条，保留 2 条。已验证发现目录与 11 月 14 日 AI Tinkerers 线下聚会详情；可读取时间、北京场地和实际项目演示要求。"
+    },
+    {
+      "id": "hudongba",
+      "name": "互动吧 · 北京",
+      "url": "https://www.hudongba.com/beijing/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 70,
+      "verification": "两轮可读北京首页，互联网分类也可发现活动；实测详情中日期和票价仍为 {{list.startDate}}、{{item.price}} 等模板占位。JSON-LD 只有文章发布日期，不能当活动日期，保留人工核对。"
+    },
+    {
+      "id": "csdn-events",
+      "name": "CSDN · DevCon 技术会议",
+      "url": "https://con.csdn.net/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 70,
+      "verification": "两轮均跳转 DevCon 官网并返回应用框架；未取得可解析的活动日期、场地和费用。"
+    },
+    {
+      "id": "infoq-events",
+      "name": "InfoQ · 大会公告观察",
+      "url": "https://www.infoq.cn/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 70,
+      "verification": "两轮可读 InfoQ 首页与大会相关报道，但未取得可靠的北京活动目录；报道或回顾不直接生成活动。"
+    },
+    {
+      "id": "luma-event",
+      "name": "Luma · 活动发现",
+      "url": "https://luma.com/discover",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 70,
+      "verification": "两轮成功读取北京 Agent 见面会的名称、时间和场地，但样本是 2026-06-13 历史活动；发现页未验证到北京自动列表。详情可读不代表能自动发现新活动，暂留人工入口。"
+    },
+    {
+      "id": "kubesphere-events",
+      "name": "KubeSphere · 社区官网",
+      "url": "https://kubesphere.io/zh/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "候选 /zh/events/ 地址两轮均为 404；官网首页可读，但未发现该活动目录的新地址。保留官网供人工核对，不推断社区没有活动。"
+    },
+    {
+      "id": "higress-events",
+      "name": "Higress · 官方活动公告",
+      "url": "https://higress.cn/blog/",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮可读官方博客列表；活动样本为 2024 年历史公告，当前未取得适合自动发现北京新活动的目录。博客发布日期不直接用作活动时间。"
+    },
+    {
+      "id": "tid-events",
+      "name": "中关村智通院 · 活动中心",
+      "url": "http://www.tid.org.cn/hdzx",
+      "parser": "monitor",
+      "enabled": false,
+      "authority": 100,
+      "verification": "两轮请求活动中心均发生 TLS/证书错误；未关闭证书校验，未取得列表和详情。"
+    },
+    {
+      "id": "qq-search",
+      "name": "腾讯元宝搜索 · 公众号活动线索",
+      "url": "https://so.qq.com/isearch",
+      "page_url": "https://so.qq.com/ihome",
+      "parser": "qq_search",
+      "enabled": true,
+      "authority": 40,
+      "coverage": "每天最多一轮、两个当月关键词串行检索，间隔5秒；只保存公开标题、来源、节选和原文链接。遇登录、验证码或限流停止，不请求微信正文；线索不代表已确认活动，日期、费用及门槛需人工核验。",
+      "verification": "2026-11-11匿名实测：6次搜索均200，其中4次公众号搜索共95条结果（含重复、历史及无关项）。浏览器可读DINQ与快手安全活动原文；匿名HTTP读取DINQ原文遇微信验证码。少量检索未见搜索限流，不代表长期无限额。"
+    }
+  ]
+}

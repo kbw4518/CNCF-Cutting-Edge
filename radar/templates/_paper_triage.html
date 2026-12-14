@@ -1,0 +1,18 @@
+{% macro buttons(paper, mode, actions=('star', 'read')) %}
+{% set labels = {'star': ('☆ 收藏', '★ 已收藏', 'save'), 'read': ('标为已读', '已读', 'read'), 'skip': ('跳过隐藏', '已跳过', '')} %}
+<div class="actions paper-triage-actions" data-reading-mode="{{ mode }}">
+  {% for state in actions %}
+  {% set label, active_label, shortcut = labels[state] %}
+  {% set active = paper.starred if state == 'star' else paper.reading_state == state %}
+  <form method="post" action="{{ url_for('paper_library_state') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="paper_key" value="{{ paper.state_key }}">
+    <input type="hidden" name="state" value="{{ state }}">
+    <input type="hidden" name="value" value="{{ '0' if active else '1' }}">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <button class="text-button {{ 'selected' if active }}" data-state-kind="{{ state }}"
+      aria-pressed="{{ 'true' if active else 'false' }}" {% if shortcut %}data-kbd-action="{{ shortcut }}"{% endif %}>{{ active_label if active else label }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endmacro %}

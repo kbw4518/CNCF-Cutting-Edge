@@ -1,0 +1,39 @@
+{
+  "events": [
+    {"id":"kubecon-eu-2026","name":"KubeCon + CloudNativeCon Europe","start":"2026-03-23","end":"2026-03-26","city":"阿姆斯特丹","region":"欧洲","zone":"Europe/Amsterdam","url":"https://events.linuxfoundation.org/archive/2026/kubecon-cloudnativecon-europe/","official_agenda":"https://events.linuxfoundation.org/archive/2026/kubecon-cloudnativecon-europe/program/schedule/","note":"主会公开议程由 Sched 提供，本地目录待接入。"},
+    {"id":"srecon-americas-2026","name":"SREcon26 Americas","start":"2026-03-24","end":"2026-03-26","city":"西雅图","region":"北美","zone":"America/Los_Angeles","url":"https://www.usenix.org/conference/srecon26americas","parser":"usenix","supplements":{"闪电演讲合集":"https://www.usenix.org/conference/srecon26americas/presentation/lightning-talks"},"programs":{"主会":"https://www.usenix.org/conference/srecon26americas/program"}},
+    {"id":"kubecon-in-2026","name":"KubeCon + CloudNativeCon India","start":"2026-06-18","end":"2026-06-19","city":"孟买","region":"印度","zone":"Asia/Kolkata","url":"https://www.cncf.io/reports/kubecon-cloudnativecon-india-2026/","official_agenda":"https://events.linuxfoundation.org/archive/2026/kubecon-cloudnativecon-india/program/schedule/"},
+    {"id":"kubecon-jp-2026","name":"KubeCon + CloudNativeCon Japan","start":"2026-07-29","end":"2026-07-30","from":"2026-07-28","city":"横滨","region":"日本","zone":"Asia/Tokyo","url":"https://events.linuxfoundation.org/archive/2026/kubecon-cloudnativecon-japan/","programs":{"主会":"https://events.linuxfoundation.org/archive/2026/kubecon-cloudnativecon-japan/program/schedule/"}},
+    {"id":"agntcon-cn-2026","name":"AGNTCon + MCPCon China","start":"2026-09-06","end":"2026-09-07","city":"上海","region":"中国","zone":"Asia/Shanghai","url":"https://www.lfopensource.cn/mcp-dev-summit-shanghai/","video":"https://www.youtube.com/@AgenticAI-Foundation/playlists","programs":{"主会":"https://www.lfopensource.cn/mcp-dev-summit-shanghai/program/schedule/"}},
+    {"id":"kubecon-cn-2026","name":"KubeCon 中国 · OpenInfra Summit · PyTorch Conference","start":"2026-09-08","end":"2026-09-09","from":"2026-09-07","city":"上海","region":"中国","zone":"Asia/Shanghai","url":"https://www.lfopensource.cn/archive/2026/kubecon-cloudnativecon-openinfra-summit-pytorch-conference-china/","video":"https://www.youtube.com/@cncf/playlists","programs":{"联合主会":"https://www.lfopensource.cn/archive/2026/kubecon-cloudnativecon-openinfra-summit-pytorch-conference-china/program/schedule/"}},
+    {"id":"kubecon-na-2026","name":"KubeCon + CloudNativeCon North America","start":"2026-11-09","end":"2026-11-12","from":"2026-11-08","city":"盐湖城","region":"北美","zone":"America/Denver","url":"https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/","video":"https://www.youtube.com/@cncf/playlists","programs":{"主会":"https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/program/schedule/","CNCF 同场专题":"https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/co-located-events/cncf-hosted-co-located-schedule/","赞助方同场专题":"https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/co-located-events/sponsor-hosted-co-located-schedule/"}},
+    {"id":"kubecon-eu-2027","name":"KubeCon + CloudNativeCon Europe","start":"2027-03-15","end":"2027-03-18","city":"巴塞罗那","region":"欧洲","zone":"Europe/Madrid","url":"https://events.linuxfoundation.org/kubecon-cloudnativecon-europe-2027/"},
+    {"id":"kubecon-cn-2027","name":"Open Nexus China · KubeCon + CloudNativeCon","start":"2027-05-12","end":"2027-05-13","city":"上海","region":"中国","zone":"Asia/Shanghai","url":"https://www.lfopensource.cn/open-nexus-china/"},
+    {"id":"kubecon-jp-2027","name":"KubeCon + CloudNativeCon Japan","start":"2027-08-25","end":"2027-08-26","city":"横滨","region":"日本","zone":"Asia/Tokyo","url":"https://events.linuxfoundation.org/kubecon-cloudnativecon-japan/"},
+    {"id":"kubecon-in-2027","name":"Open Nexus India · KubeCon + CloudNativeCon","start":"2027-09-09","end":"2027-09-10","city":"班加罗尔","region":"印度","zone":"Asia/Kolkata","url":"https://events.linuxfoundation.org/open-nexus-india/"},
+    {"id":"kubecon-na-2027","name":"KubeCon + CloudNativeCon North America","start":"2027-11-08","end":"2027-11-11","city":"新奥尔良","region":"北美","zone":"America/Chicago","url":"https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america-2027/"}
+  ],
+  "projects":[
+    {"terms":["agent-substrate","agent substrate"],"name":"Agent Substrate","url":"https://github.com/agent-substrate/substrate"},
+    {"terms":["agent-sandbox","agent sandbox","agent sandboxes"],"name":"Kubernetes Agent Sandbox","url":"https://github.com/kubernetes-sigs/agent-sandbox"},
+    {"terms":["opensandbox","open sandbox"],"name":"OpenSandbox","url":"https://github.com/alibaba/OpenSandbox"},
+    {"terms":["cadence workflow","with cadence","cadence at"],"name":"Cadence","url":"https://github.com/cadence-workflow/cadence"},
+    {"terms":["temporal workflow","with temporal","temporal.io"],"name":"Temporal","url":"https://docs.temporal.io/"},
+    {"terms":["agentgateway","agent gateway project"],"name":"Agent Gateway","url":"https://github.com/agentgateway/agentgateway"},
+    {"terms":["model context protocol","mcp"],"name":"Model Context Protocol 规范","url":"https://modelcontextprotocol.io/specification/"},
+    {"terms":["kagent"],"name":"kagent","url":"https://github.com/kagent-dev/kagent"},
+    {"terms":["kueue"],"name":"Kubernetes Kueue","url":"https://kueue.sigs.k8s.io/"},
+    {"terms":["llm-d"],"name":"llm-d","url":"https://github.com/llm-d/llm-d"},
+    {"terms":["kubernetes gateway api","inference extension"],"name":"Gateway API Inference Extension","url":"https://gateway-api-inference-extension.sigs.k8s.io/"},
+    {"terms":["argo workflows","argo workflow"],"name":"Argo Workflows","url":"https://argo-workflows.readthedocs.io/"},
+    {"terms":["opentelemetry","otel"],"name":"OpenTelemetry","url":"https://opentelemetry.io/docs/"}
+  ],
+  "materials": {
+    "kubecon-cn-2026": {
+      "1309269": [{"kind":"video","title":"演讲回放","url":"https://www.youtube.com/watch?v=c9tZ_z2II1E","source":"CNCF 官方频道","related":false}]
+    },
+    "kubecon-na-2026": {
+      "1250532": [{"kind":"article","title":"讲者团队的 KubeCon 技术回顾","url":"https://www.solo.io/blog/highlights-from-kubecon-cloudnativecon-north-america-2026","source":"Solo.io","related":true}]
+    }
+  }
+}

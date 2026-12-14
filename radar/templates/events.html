@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}北京线下活动{% endblock %}
+{% block subtitle %}CNCF · 开源 · Agent · AI{% if event_view.finished %} · 更新于 {{ event_view.finished|localtime }}{% endif %}{% endblock %}
+{% block page_action %}<form class="collect-form" method="post" action="{{ url_for('collect_beijing_events') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button id="events-collect" class="primary" {{ 'disabled' if event_view.running or running or ai_status.running or library_running|default(false) or ranking_status.get('running') }}>更新活动</button></form>{% endblock %}
+{% block operational_notices %}{% endblock %}
+{% block content %}
+<section class="events-toolbar" aria-label="活动筛选">
+  <form method="get" class="events-filters">
+    <label>时间<select name="scope" data-auto-submit="1"><option value="upcoming" {{ 'selected' if scope == 'upcoming' }}>即将举行 / 进行中</option><option value="past" {{ 'selected' if scope == 'past' }}>往期活动</option><option value="all" {{ 'selected' if scope == 'all' }}>全部</option></select></label>
+    <label class="event-search">搜索<input name="q" value="{{ query }}" placeholder="活动名、方向或主办方"></label>
+    <button type="submit">筛选</button>
+    {% if query or kind or topic or company or fee or access or registration %}<a class="subtle" href="{{ url_for('beijing_events', scope=scope) }}">重置</a>{% endif %}
+    <details class="event-advanced" {{ 'open' if kind or topic or company or fee or access or registration }}><summary>更多筛选</summary>
+    <div class="event-advanced-fields">
+    <label>方向<select name="topic" data-auto-submit="1"><option value="">全部方向</option>{% for name in event_topics %}<option {{ 'selected' if topic == name }}>{{ name }}</option>{% endfor %}</select></label>
+    <label>形式<select name="kind" data-auto-submit="1"><option value="">全部形式</option><option value="small" {{ 'selected' if kind == 'small' }}>沙龙 / 工坊</option>{% for key,label in event_kinds.items() %}<option value="{{ key }}" {{ 'selected' if kind == key }}>{{ label }}</option>{% endfor %}</select></label>
+    <label>大厂相关<select name="company" data-auto-submit="1"><option value="">全部</option><option value="big" {{ 'selected' if company == 'big' }}>全部大厂相关</option>{% for key,meta in event_companies.items() %}<option value="{{ key }}" {{ 'selected' if company == key }}>{{ meta[0] }}</option>{% endfor %}</select></label>
+    <label>费用<select name="fee" data-auto-submit="1"><option value="">全部费用</option>{% for key, label in [('free','来源标注免费'),('paid','付费'),('mixed','含零元及付费票'),('unknown','费用待核对')] %}<option value="{{ key }}" {{ 'selected' if fee == key }}>{{ label }}</option>{% endfor %}</select></label>
+    <label>门槛<select name="access" data-auto-submit="1"><option value="">全部</option><option value="review" {{ 'selected' if access == 'review' }}>需审核 / 核对资格</option><option value="student" {{ 'selected' if access == 'student' }}>明确欢迎学生</option></select></label>
+    <label class="saved-filter"><input type="checkbox" name="registration" value="available" data-auto-submit="1" {{ 'checked' if registration }}>有报名入口且未标关闭</label>
+    </div></details>
+  </form>
+</section>
+<p id="events-progress" class="notice" role="status" data-running="{{ '1' if event_view.running else '0' }}" data-revision="{{ event_view.revision }}" {{ 'hidden' if not event_view.running }}>{{ event_view.progress or '正在检查活动渠道…' }}</p>
+{% if request.args.get('busy') %}<p class="notice">已有任务正在处理，请稍后更新。</p>{% endif %}
+<div class="events-count"><strong>{{ event_rows|length }} 场活动</strong><button class="text-button" type="button" popovertarget="event-channels">{{ icon('info') }}渠道与采集验证{% if event_view.needs_attention %} · {{ event_view.needs_attention }} 个渠道本轮不完整{% endif %}</button></div>
+<div class="events-list">
+{% for e in event_rows %}
+<article class="event-card {{ 'event-past' if e.past }}">
+  <div class="event-date"><strong>{{ e.date_label }}</strong>{% if e.time_unknown %}<small>时刻待公布</small>{% endif %}<small>至 {{ e.end_label }}</small><span>{{ e.mode }}</span></div>
+  <div class="event-body">
+    <div class="event-topics"><span>{{ e.kind_label }}</span>{% for label in e.company_labels %}<span>{{ label }}相关</span>{% endfor %}{% if e.student_friendly %}<span>明确欢迎学生</span>{% endif %}{% for tag in e.topics %}<span>{{ tag }}</span>{% endfor %}{% if e.stale %}<span class="event-caution">待重新确认</span>{% endif %}</div>
+    <h2><a href="{{ e.url }}" target="_blank" rel="noopener noreferrer">{{ e.title }}</a></h2>
+    <p class="event-venue">{{ e.venue }}{% if e.organizer %}<br><small>主办：{{ e.organizer }}</small>{% endif %}</p>
+    <div class="event-facts">{% if e.get('capacity') %}<p><span>规模</span>公布名额 {{ e.capacity }} 人</p>{% endif %}<p><span>费用</span><strong>{{ e.fee_label }}</strong></p><p><span>报名</span>{{ e.registration_status }}{% if e.deadline_label %} · 截止 {{ e.deadline_label }}{% endif %}</p><p><span>门槛</span>{{ (e.requirements[0]|truncate(135)) if e.requirements else '未公布 / 未取得具体资格要求，请核对报名页' }}</p></div>
+    {% for note in e.notes %}<p class="event-caution">{{ note }}</p>{% endfor %}
+    <details><summary>票种、参与要求与来源</summary>
+      {% if e.tickets %}<div class="event-ticket-list">{% for ticket in e.tickets %}<div><strong>{{ ticket.name }}{% if ticket.get('kind') == 'membership' %}（会员购买费用，不计入入场票价范围）{% endif %}</strong><span>{{ ticket.currency }} {{ ticket.price if ticket.price != '' else '未公布' }}</span>{% if ticket.conditions %}<p>{{ ticket.conditions }}</p>{% endif %}{% if ticket.availability %}<p>{{ ticket.availability }}</p>{% endif %}</div>{% endfor %}</div>{% endif %}
+      {% if e.requirements %}<ul>{% for rule in e.requirements %}<li>{{ rule }}</li>{% endfor %}</ul>{% endif %}
+      {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+      <p>费用依据：<a href="{{ e.fee_source }}" target="_blank" rel="noopener noreferrer">查看原页</a></p>
+      {% for source in e.sources %}<p class="event-source"><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.name }}</a> · 核验 {{ source.checked|localtime }}</p>{% endfor %}
+    </details>
+    {% if e.registration_url %}<a class="event-register" href="{{ e.registration_url }}" target="_blank" rel="noopener noreferrer">查看报名入口</a>{% else %}<span class="event-source">报名入口尚未取得，查看原文</span>{% endif %}
+  </div>
+</article>
+{% else %}<div class="event-empty">当前条件下没有已确认的北京活动。{% if not event_view.finished %}点击「更新活动」开始采集。{% else %}可调整筛选，或查看渠道状态。{% endif %}</div>{% endfor %}
+</div>
+{% if event_view.search_leads %}
+<details class="event-channel event-search-leads"><summary><strong>搜索发现 · 待核验</strong><span>{{ event_view.search_leads|length }} 条线索 · 展示前 8 条</span></summary>
+<p>公众号搜索节选可能包含往期活动和回顾。活动日期、地点、费用及资格未核验，不计入上方活动数量；搜索中的“几天前”是文章时间。</p>
+{% for lead in event_view.search_leads[:8] %}<article><h3><a href="{{ lead.url }}" target="_blank" rel="noopener noreferrer">{{ lead.title }}</a></h3><p>{{ lead.excerpt|truncate(260) }}</p><p class="event-source">{{ lead.source }}{% if not lead.get('beijing_mentioned') %} · 地点待核对{% endif %} · 发现 {{ lead.checked|localtime }}{% if lead.stale %} · 本轮读取失败，保留上次线索{% endif %}</p><a href="{{ lead.search_url }}" target="_blank" rel="noopener noreferrer">查看搜索结果</a></article>{% endfor %}
+</details>
+{% endif %}
+<div id="event-channels" class="inspection-panel inspection-panel-wide event-channels" popover role="dialog" aria-labelledby="event-channels-title">
+  <header><h2 id="event-channels-title">渠道与采集验证</h2><button class="inspection-close" type="button" popovertarget="event-channels" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  <p>每天 09:00 随常规任务更新。免费票也可能有身份、审核或会员限制；未取得的字段保留为待核对。</p>
+  {% for group, label in [('automatic','正常自动采集'),('manual','需手动补充'),('pending','待首次检查')] %}
+  {% if event_view.channel_groups[group] %}<h3>{{ label }} · {{ event_view.channel_groups[group]|length }}</h3>{% endif %}
+  {% if group == 'manual' and event_view.channel_groups[group] %}<p>按需查看渠道公告，补充北京活动的名称、日期、场地、报名链接、费用及参与要求。动态页面或本轮验证失败均不代表该渠道没有活动。</p>{% endif %}
+  {% for source in event_view.channel_groups[group] %}
+  <details class="event-channel" id="channel-{{ source.id }}"><summary><strong><a href="{{ source.get('page_url',source.url) }}" target="_blank" rel="noopener noreferrer">{{ source.name }}</a></strong><span>{{ '人工查看' if not source.enabled else '需处理' if source.health.get('status') in ('error','partial') else '检查完成' if source.health.get('succeeded') else '待检查' }}</span>{% if source.health.get('succeeded') %}<small>{% if not source.health.get('parsed') %}目录可读 · 暂无活动{% else %}{% if source.parser == 'qq_search' %}{{ source.health.get('leads',[])|length }} 条待核验线索{% else %}{{ source.health.get('parsed',0) }} 条详情 / {{ source.health.get('accepted',0) }} 条保留{% endif %}{% endif %}</small>{% endif %}</summary>
+    {% if source.health.get('checked') %}<p class="event-source">最近检查 {{ source.health.checked|localtime }}{% if source.health.get('status') == 'error' and source.health.get('succeeded') %} · 最近可读 {{ source.health.succeeded|localtime }}{% endif %}</p>{% endif %}
+    <p>接入核验{% if event_view.verified_on %}（{{ event_view.verified_on }}）{% endif %}：{{ source.verification }}</p><p>{{ source.health.get('note') or source.get('coverage','') }}</p>
+    {% if source.health.get('succeeded') %}<p>{% if source.health.get('status') == 'error' %}以下为上次可读时的结果，本轮未重新确认：{% endif %}发现 {{ source.health.get('listed',0) }} 条链接，解析 {{ source.health.get('parsed',0) }} 条，保留 {{ source.health.get('accepted',0) }} 条。{% for reason,count in source.health.get('rejected',{}).items() %} {{ reason }}：{{ count }} 条。{% endfor %}</p>{% endif %}
+    {% for error in source.health.get('errors',[]) %}<p class="event-caution"><a href="{{ error.url }}" target="_blank" rel="noopener noreferrer">未完成的页面</a> · {{ error.error }}</p>{% endfor %}
+  </details>
+  {% endfor %}
+  {% endfor %}
+</div>
+{% endblock %}

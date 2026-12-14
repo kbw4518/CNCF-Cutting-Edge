@@ -1,0 +1,7 @@
+{% if item.ai %}
+<div class="ai-note">
+  <strong>AI {{ {'read':'建议精读','skim':'建议略读','skip':'建议略过','uncertain':'待核验'}[item.ai.decision] }} · 个人相关度 {{ item.ai.score }}/100</strong>
+  <p>{{ item.ai.summary }}</p><p>与你的联系：{{ item.ai.reason }}</p><p>建议核验：{{ item.ai.next_step }}</p>
+  <small>仅依据标题与短摘录 · 证据把握 {{ {'high':'较高','medium':'中等','low':'较低'}[item.ai.confidence] }} · 不代表全文质量评审</small>
+</div>
+{% endif %}

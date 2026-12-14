@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Research fixture</title><link>https://example.org/</link><description>Offline fixture</description>
+  <item><guid>gpu-paper-1</guid><title>GPU scheduling and inference architecture</title>
+    <link>https://example.org/research/gpu</link><pubDate>__PUBLISHED__</pubDate>
+    <description><![CDATA[<p>Fair GPU sharing and <b>KV cache</b> routing.</p><script>alert('unsafe')</script>]]></description>
+  </item>
+</channel></rss>

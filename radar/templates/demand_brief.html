@@ -1,0 +1,63 @@
+{% macro action(theme, name, label) %}<form method="post" action="{{ url_for('demand_feedback') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="theme" value="{{ theme }}"><button class="text-button" name="action" value="{{ name }}">{{ label }}</button></form>{% endmacro %}
+<div class="brief-heading"><div><a class="{{ 'selected' if not following }}" href="{{ url_for('demand_discovery',seen='1' if include_seen else None) }}">论文选题精选 {{ brief.fresh }}</a><a class="{{ 'selected' if following }}" href="{{ url_for('demand_discovery',following='1',seen='1' if include_seen else None) }}">跟踪更新 {{ brief.followed_updates }}</a><a href="{{ url_for('demand_discovery',following='1' if following else None,seen=None if include_seen else '1') }}">{{ '收起已读' if include_seen else '含已读选题' }}</a></div>{% if brief.finished and not brief.stale %}<span>更新于 {{ brief.finished|localtime }}</span>{% endif %}</div>
+{% if brief.stale %}<p class="notice">正在展示 {{ brief.finished|localtime }} 的上一版选题，使用当时的研究画像或筛选标尺。</p>{% endif %}
+{% if brief.last_run.screen_remaining %}<p class="scope-note">还有 {{ brief.last_run.screen_remaining }} 条多源候选待初筛。</p>{% endif %}
+{% if brief.last_run.status in ('error','budget','missing_key','disabled','day_changed') %}<p class="notice">{{ {'error':'研究选题凝练未完成，已保留上次精选和本轮缓存。模型首次失败后最多重试 5 次；详细失败见研究画像中的调用记录。','budget':'今日模型预算不足，已保留缓存与上次精选，补足预算后继续。','missing_key':'模型密钥暂不可用，请在研究画像中检查。','disabled':'请在研究画像中启用模型后更新精选。','day_changed':'已跨过零点，本轮停止；更新精选可继续复用缓存。'}[brief.last_run.status] }}</p>{% endif %}
+<section class="brief-list" aria-label="论文级研究方向精选">
+{% for direction, cards in brief.groups.items() %}
+<h2>{{ direction }}</h2>
+{% for card in cards %}
+{% set syn = card.get('synthesis') %}
+<article class="brief-card">
+<header class="brief-card-heading">
+  <h2>{{ syn.preview_title|default(syn.direction_title, true) if syn else card.lead.zh.title }}</h2>
+  <div class="brief-badges">
+    {% if card.updated or card.seen %}<span class="brief-badge">{{ '有新进展' if card.updated else '已读' }}</span>{% endif %}
+    {% set score_tier = 'score-high' if card.score >= 88 else 'score-mid' %}
+    <strong class="hub-score {{ score_tier }}" aria-label="选题评分 {{ card.score }}" title="选题立意与多源印证综合优先级">{{ card.score }}</strong>
+  </div>
+</header>
+<div class="brief-preview">
+  <p>{{ syn.preview_problem|default(syn.core_tension, true) if syn else card.lead.zh.summary }}</p>
+  {% if syn and syn.preview_takeaway %}<p><strong>跟进建议</strong> {{ syn.preview_takeaway }}</p>{% endif %}
+</div>
+<details class="brief-details"><summary>展开依据（{{ card.members|length }} 条线索）</summary>
+<div class="brief-kicker">
+  <span>{{ card.name }}{% if card.distinct_sources %} · {{ card.distinct_sources }} 个来源{% endif %}</span>
+  <span class="brief-badges">
+    {% for mix in card.get('signal_mix', []) %}<span class="brief-badge {{ 'reading-tag' if mix.tier == 'rumor' }}">{{ mix.label }} ×{{ mix.count }}</span>{% endfor %}
+  </span>
+</div>
+<dl class="brief-explanation">
+  {% if syn and syn.preview_title %}<div><dt>研究题目</dt><dd>{{ syn.direction_title }}</dd></div>{% endif %}
+  {% if syn and syn.preview_problem %}<div><dt>技术矛盾</dt><dd>{{ syn.core_tension }}</dd></div>{% endif %}
+  <div><dt>一线风向</dt><dd>{{ syn.grassroots_pulse if syn else card.lead.assessment.evidence }}</dd></div>
+  <div><dt>论文切口</dt><dd>{{ syn.paper_cut if syn else card.lead.assessment.next_step }}</dd></div>
+  <div><dt>机制联系</dt><dd>{{ card.lead.assessment.reason }}</dd></div>
+</dl>
+{% for member in card.members %}<section class="brief-member">
+  <h3>
+    {% if member.get('signal_label') %}<span class="brief-badge {{ 'reading-tag' if member.get('signal_tier') == 'rumor' }}">{{ member.signal_label }}</span> {% endif %}
+    <a href="{{ member.url }}" target="_blank" rel="noopener noreferrer">{{ member.zh.title }}</a>
+  </h3>
+  <p>{{ member.zh.summary }}</p>
+  <p><strong>信号背景与边界：</strong>{{ member.zh.conditions }}</p>
+  <p class="muted">{{ member.source_name }} · {{ {'open':'开放争论','closed':'已关闭','answered':'已有回应','feedback':'一线谈论 / 网友吐槽','case':'生产瓶颈复盘'}.get(member.state,member.state) }}{% if member.comment_count %} · {{ member.comment_count }} 条跟帖{% endif %}{% if member.state_reason %} · {{ member.state_reason }}{% endif %} · 活动 {{ member.updated|localtime }}</p>
+  <details class="demand-detail"><summary>查看原始讨论与网友回复摘录</summary><h4>{{ member.title }}</h4><pre>{{ member.excerpt }}</pre>{% for comment in member.comments %}<blockquote><p>{{ comment.body[:1800] }}</p><a href="{{ comment.url }}" target="_blank" rel="noopener noreferrer">{{ comment.author|default('网友回复',true) }} · {{ comment.created[:10] }}</a></blockquote>{% endfor %}<a href="{{ member.url }}" target="_blank" rel="noopener noreferrer">打开完整原帖与讨论串</a></details>
+</section>{% endfor %}
+</details>
+<div class="brief-actions">{{ action(card.theme,'unfollow' if card.following else 'follow','取消跟踪' if card.following else '跟踪') }}{% if not card.seen %}{{ action(card.theme,'read','标为已读') }}{% endif %}{{ action(card.theme,'ignore','忽略') }}</div>
+</article>
+{% endfor %}
+{% else %}<div class="brief-empty"><h2>{{ '正在从多源讨论中凝练研究方向' if brief.running else '暂无新的论文级研究方向' }}</h2><a href="{{ url_for('demand_discovery',view='all') }}">检索全部一线风向与原始线索</a></div>{% endfor %}
+</section>
+{% if brief.ignored %}<details class="brief-muted"><summary>已忽略的研究主题</summary>{% for key,name in brief.ignored %}<div class="brief-restore"><span>{{ name }}</span>{{ action(key,'restore','恢复') }}</div>{% endfor %}</details>{% endif %}
+<div class="inspection-panel" id="demand-run-details" popover role="dialog" aria-labelledby="demand-run-title">
+  <header><h2 id="demand-run-title">选题筛选与凝练记录</h2><button class="inspection-close" type="button" popovertarget="demand-run-details" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  {% if brief.last_run.stages %}
+  <p class="muted">原始信号 {{ brief.last_run.raw }} 条 · 反Bug过滤后候选 {{ brief.last_run.candidates }} 条 · 多源深入候选 {{ brief.last_run.deep_candidates|default('待完成') }} 条</p>
+  <dl class="usage-stats">{% for key,step in brief.last_run.stages.items() %}<div><dt>{{ {'screen':'可研究性初筛','translate':'讨论与吐槽提炼','assess':'论文立意复核','synthesize':'跨源方向凝练'}.get(key, key) }}</dt><dd>{{ step.total }} 条 · 复用 {{ step.reused }} · 新处理 {{ step.processed }}</dd></div>{% endfor %}</dl>
+  {% if brief.last_run.excluded %}<details><summary>规则层拦截项（单项目 Bug / 常规维护）</summary><dl class="usage-stats">{% for reason,count in brief.last_run.excluded.items() %}<div><dt>{{ reason }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl></details>{% endif %}
+  {% else %}<p class="muted">暂无整理记录。</p>{% endif %}
+  <p>优先采集 HN / Lobsters / V2EX 网友谈论、跨项目架构讨论与生产瓶颈；单仓库开启严格反 Bug 过滤且同一仓库不可垄断同一主题，最终跨源凝练为通用论文研究方向。</p>
+</div>

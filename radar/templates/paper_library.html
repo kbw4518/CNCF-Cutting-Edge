@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}{{ '年度会议论文' if kind == 'conferences' else '全部论文' }}{% endblock %}
+{% block subtitle %}{{ year ~ ' 年会议收录' if kind == 'conferences' else 'arXiv 预印本与期刊' }}{% endblock %}
+{% block content %}
+{% from '_paper_triage.html' import buttons as paper_buttons with context %}
+{% macro form(action, label, disabled=false, retry=false) %}
+<form method="post" action="{{ url_for('paper_library_action', kind=kind, action=action) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="year" value="{{ year }}">
+{% if batch %}<input type="hidden" name="batch" value="{{ batch.id }}">{% endif %}
+{% if retry %}<input type="hidden" name="retry" value="1">{% endif %}
+<button class="{{ 'primary' if action == 'collect' else 'paper-button' }}" {{ 'disabled' if disabled or library_running or ai_status.running or running }}>{{ label }}</button></form>
+{% endmacro %}
+{% if kind == 'papers' %}
+<nav class="range-tabs paper-board-nav" aria-label="论文榜单">
+{% for value, label in [('priority', '优先读'), ('arxiv', 'arXiv 预印本'), ('journals', '期刊总榜')] %}
+<a class="{{ 'active' if board == value }}" {% if board == value %}aria-current="page"{% endif %} href="{{ url_for('papers_library', board=value) if value != 'priority' else url_for('papers_library') }}">{{ label }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+{% if board != 'priority' %}
+<section class="paper-toolbar paper-actions-bar">
+{% if board == 'arxiv' %}<nav class="range-tabs" aria-label="预印本时间范围">{% for value, label in [('arxiv-week','周榜'), ('arxiv-month','月榜')] %}<a class="{{ 'active' if period == value }}" {% if period == value %}aria-current="page"{% endif %} href="{{ url_for('papers_library', board='arxiv', period=value) }}">{{ label }}</a>{% endfor %}</nav>{% endif %}
+{{ form('collect', '检查更新') }}
+{% if batch %}
+  {% if batch.status != 'published' %}{{ form('import', '读取补充资料') }}{% endif %}
+  {% if first_pending %}
+    {{ form('evaluate_ready' if batch.status == 'waiting' else 'evaluate', '首次评估（' ~ first_pending ~ ' 篇）', not ai_status.enabled, batch.status == 'error') }}
+  {% elif batch.status != 'published' and batch.status != 'waiting' and not reevaluation_pending %}
+    {{ form('evaluate', '发布已有评分', not ai_status.enabled) }}
+  {% endif %}
+  {% if reevaluation_pending %}
+    {{ form('reevaluate', '重评已有评分（' ~ reevaluation_pending ~ ' 篇）', not ai_status.enabled, true) }}
+  {% endif %}
+  <details class="paper-tools"><summary>导出资料</summary><div class="paper-export-menu"><a class="download-link" href="{{ url_for('paper_library_export', batch_id=batch.id, document='missing') }}">下载缺失清单</a><a class="download-link" href="{{ url_for('paper_library_export', batch_id=batch.id, document='collected') }}">导出标题与摘要</a></div></details>
+{% endif %}
+</section>
+{% else %}
+<section class="paper-toolbar paper-actions-bar" aria-label="论文采集详情">
+  <button class="text-button" type="button" popovertarget="paper-collection">{{ icon('info') }}采集与待补资料</button>
+  <button class="text-button" type="button" popovertarget="paper-checks">{{ icon('info') }}每日渠道检查</button>
+</section>
+{% endif %}
+{% if error %}<div class="notice warning" role="alert">{{ error }}</div>{% endif %}
+{% if abstract_saved in ('queued', 'pending') %}<p class="notice" role="status">{{ '摘要已保存，已请求后台评估。' if abstract_saved == 'queued' else '摘要已保存。后台正在处理其他任务，完成后可点击「首次评估」或「重评已有评分」。' }}</p>{% endif %}
+<div id="library-progress" class="notice" role="status" {{ 'hidden' if not library_running }} data-running="{{ '1' if library_running else '0' }}" data-progress="{{ library_progress }}">{{ library_progress }}</div>
+{% if failed_count %}<p class="notice warning">{{ failed_count }} 个来源最近采集失败。<a href="{{ url_for('sources', group='conference' if kind == 'conferences' else 'papers') }}">查看渠道状态</a></p>{% endif %}
+{% macro channel_checks() %}
+<div class="inspection-panel inspection-panel-wide paper-channels" id="paper-checks" popover role="dialog" aria-labelledby="paper-checks-title">
+<header><h2 id="paper-checks-title">每日渠道检查 · {{ paper_channels|length }} 个渠道</h2><button class="inspection-close" type="button" popovertarget="paper-checks" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+<p class="scope-note">{% if daily_at %}每天 {{ daily_at }}（北京时间）检查；{% endif %}下表显示最近一次结果。</p>
+<div class="paper-channel-scroll"><table class="paper-channel-table"><thead><tr><th scope="col">渠道</th><th scope="col">检查状态 / 时间</th><th scope="col">最近结果</th></tr></thead><tbody>
+{% for channel in paper_channels %}<tr data-channel="{{ channel.id }}"><th scope="row"><a href="{{ channel.url }}" target="_blank" rel="noopener noreferrer">{{ channel.name }}</a><small>{{ {'journal': '卷期更新探测', 'arxiv': '当周 / 当月预印本', 'conference': '会议论文目录'}[channel.kind] }}</small></th>
+<td><span class="health-label {{ 'bad' if channel.error else 'good' if channel.checked_today and channel.get('enabled', true) and channel.check_label != '今日需核对' }}">{{ channel.check_label }}</span><small>{{ channel.checked|localtime if channel.checked else '尚未检查' }}</small></td>
+<td>{{ channel.check_message }}{% if not channel.checked_today and channel.checked and not channel.error and channel.get('enabled', true) %}<small>这是上次结果，今天尚未完成检查。</small>{% endif %}{% if channel.get('enabled', true) and not channel.error and channel.monitor.warning %}<small class="source-error">最近采集提示：{{ channel.monitor.warning }}</small>{% endif %}</td></tr>
+{% else %}<tr><td colspan="3">当前范围尚未配置论文渠道。</td></tr>{% endfor %}
+</tbody></table></div>
+{% if kind == 'papers' and board != 'arxiv' %}<p class="scope-note">期刊探测依据公开索引，可能晚于出版社官网。</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro collection_details(batch, period, board, collection_totals) %}
+{% if kind == 'conferences' %}<div class="notice" role="status">本届正式会议论文 {{ collection_totals.titles }} 篇 · 已取得摘要 {{ collection_totals.abstracts }} 篇 · <strong>还缺摘要 {{ collection_totals.missing_abstracts }} 篇</strong> · 已核对目录内缺标题 {{ collection_totals.missing_titles }} 篇。{% if collection_totals.unverified %}另有 {{ collection_totals.unverified }} 个目录覆盖尚未验证。{% endif %}日程中的其他论文 {{ collection_totals.other }} 篇另存，不计入本届排名。2025 年提前出版、但论文集属于本届的论文仍计入。</div>{% endif %}
+{% if kind == 'papers' %}<div class="notice" role="status">已纳入 {{ collection_totals.titles }} 篇 · 完整摘要 {{ collection_totals.abstracts }} 篇 · 缺摘要 {{ collection_totals.missing_abstracts }} 篇 · 已忽略 {{ collection_totals.other }} 篇。</div>{% endif %}
+{% if batch.message %}<div class="notice warning">{{ batch.message }}</div>{% endif %}
+
+<section class="source-grid paper-source-grid" aria-label="各渠道采集完整性">
+{% for group in batch.groups %}
+<article class="source-card {{ 'paper-future' if group.future }}" data-source="{{ group.id }}">
+<div class="source-card-top"><span class="category">{{ {'conference':'会议论文','journal':'期刊论文','arxiv':'预印本'}[group.kind] }}</span><span class="health-label {{ 'good' if group.ready else '' }}">{{ '本批截止时尚未结束 · 留白' if group.future else '已收齐' if group.ready else '待处理文档错误' if group.errors else '等待补齐摘要' if group.missing else '摘要已齐' if group.kind == 'journal' else '摘要已齐 · 目录覆盖未验证' }}</span></div>
+<h2><a href="{{ group.url }}" target="_blank" rel="noopener noreferrer">{{ group.name }}</a></h2>
+{% if group.future %}<p>会议结束日期：{{ group.event_end }}。不计入本批等待数量；会议结束后可采集新批次。</p><div class="paper-placeholder">— — —</div>
+{% else %}
+{% if group.issue %}<p>{{ '你指定的卷期' if group.manually_selected_issue else '当前索引卷期' }}：Volume {{ group.volume }} · Issue {{ group.issue }}</p>{% endif %}
+{% if group.kind == 'journal' and batch.status != 'published' %}<details><summary>官网有更新卷期？指定要补充的卷期</summary><p>公开索引可能落后。填写官网当前卷号、期号后，系统切换到对应文件夹；已有的其他卷期记录保留。</p><form class="paper-confirm" method="post" action="{{ url_for('paper_library_action', kind=kind, action='issue') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="batch" value="{{ batch.id }}"><input type="hidden" name="group" value="{{ group.id }}"><label>卷号<input required name="volume" maxlength="40" value="{{ group.volume }}"></label><label>期号<input required name="issue" maxlength="40" value="{{ group.issue }}"></label><button class="paper-button" {{ 'disabled' if library_running or ai_status.running }}>切换到此卷期</button></form></details>{% endif %}
+<p class="paper-count">{% if group.kind != 'journal' or group.expected is not none %}{{ '本届正式论文总数' if group.kind == 'conference' else '目录总数' }} <b>{{ group.expected if group.expected is not none else '未知' }}</b> · {% endif %}已收标题 <b>{{ group.count }}</b> · 完整摘要 <b>{{ group.abstracts }}</b> · 缺摘要 <b>{{ group.missing|length }}</b></p>
+{% if group.other_papers %}<details class="other-papers"><summary>已忽略的其他文献 {{ group.other_papers|length }} 篇（不参与排名）</summary><p>以下文献根据已记录的排除依据单独保留，不计入待补数量，也不会送给模型评估。</p><ul>{% for paper in group.other_papers %}<li><a href="{{ paper.url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a><p>{{ paper.catalogue_exclusion.reason }} · <a href="{{ paper.catalogue_exclusion.evidence }}" target="_blank" rel="noopener noreferrer">核验依据</a></p>{% if paper.summary %}<details><summary>查看已有摘要</summary><p>{{ paper.summary }}</p></details>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+{% if group.import_stats and (group.import_stats.added or group.import_stats.filled or group.errors) %}<p>本次文档读取：新增 {{ group.import_stats.added }} · 补齐摘要 {{ group.import_stats.filled }} · 匹配已有论文 {{ group.import_stats.matched }} · 错误 {{ group.errors|length }}</p>{% endif %}
+<details><summary>{{ '卷期来源' if group.kind == 'journal' else '目录核对依据' }}</summary><p>{{ group.basis }}</p>{% if group.confirmed %}<p>{{ group.confirmation }}</p>{% endif %}</details>
+{% if group.error %}<div class="source-error">{{ group.error }}{% if group.confirmed %}（已采用你确认的完整目录）{% endif %}</div>{% endif %}
+{% if group.warning and not group.ready %}<p class="source-error">{{ group.warning }}</p>{% endif %}
+<details><summary>资料目录与缺失论文</summary><p>自动采集与补充资料保存在同一目录。放入 PDF 或 Markdown 后点击“读取补充资料”：</p><code class="paper-path">{{ materials_root }}/{{ group.folder }}/</code>
+<p><a class="download-link" href="{{ url_for('paper_library_export', batch_id=batch.id, document='template', source=group.id) }}">下载本渠道待补模板</a> · 文件名用 papers.md 等，模板中的标题保留，填入完整摘要；PDF 会在本地提取，原文件保留。</p>
+{% if group.missing %}
+<ul class="paper-missing-list">
+{% for paper in group.papers if not paper.summary.strip() or not paper.title.strip() %}
+  <li>
+    {% if paper.title.strip() and batch.status != 'published' %}
+    <details><summary>{{ paper.title }}</summary>
+      <a href="{{ paper.url }}" target="_blank" rel="noopener noreferrer">打开论文来源</a>
+      <form class="paper-confirm paper-abstract-form" method="post" enctype="multipart/form-data" action="{{ url_for('paper_library_action', kind=kind, action='abstract') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="period" value="{{ period }}">
+        <input type="hidden" name="year" value="{{ year }}">
+        <input type="hidden" name="batch" value="{{ batch.id }}">
+        <input type="hidden" name="group" value="{{ group.id }}">
+        <input type="hidden" name="paper_id" value="{{ paper.id }}">
+        <label>论文摘要<textarea name="summary" rows="5" maxlength="8000" required></textarea></label>
+        <button class="paper-button" {{ 'disabled' if running or library_running or ai_status.running }}>保存并评估</button>
+      </form>
+    </details>
+    {% else %}{{ paper.title or '缺少论文标题' }}{% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% else %}<p>已收录条目没有缺摘要{% if group.kind != 'journal' %}；目录未核对时仍不能证明没有遗漏{% endif %}。</p>{% endif %}
+{% for problem in group.errors %}<p class="source-error">{{ problem }}</p>{% endfor %}
+</details>
+{% endif %}
+</article>{% endfor %}
+</section>
+<details class="ranking-rules"><summary>手动文档格式与排名规则</summary><p>每篇使用一级标题“# 论文标题”，随后写“## 摘要”和完整摘要；同一文件可以放多篇。文件夹决定会议、年份和卷期。可额外填写 DOI: 或 URL:。有同名歧义时请补 DOI；系统不会猜测合并。</p><p>系统使用完整摘要和研究画像评分，已评分论文进入榜单。低分、建议略过和证据不足的论文也展示。分数表示个人阅读优先级，不代表全文审阅或论文质量。同分按标题稳定排序；分批模型评估仍可能有评分波动。</p><p>{% if ai_status.budget_unlimited %}{{ ai_status.day }} 今日不限额，次日恢复每日 {{ ai_status.daily_tokens }} token 上限{% else %}每日预算共用 {{ ai_status.daily_tokens }} token{% endif %}，首次调用失败后最多重试 5 次；预算用尽保留进度。两个页面均复用同一模型服务与缓存。</p></details>
+{% endmacro %}
+{% if batch %}
+{% if board != 'priority' %}
+<nav class="paper-jumps" aria-label="论文处理状态">
+  <span><strong>{{ batch.papers|length }}</strong> 篇论文 · 当前配置已评 <strong>{{ assessed }}</strong>{% if first_pending %} · 待首次评估 {{ first_pending }}{% endif %}{% if reevaluation_pending %} · 可重评 {{ reevaluation_pending }}{% endif %} · {{ batch_status_label }} · 截止 {{ batch.cutoff|localtime }}</span>
+  <button class="text-button" type="button" popovertarget="paper-collection">{{ icon('info') }}采集与待补资料{% if collection_totals.missing_abstracts %} · 缺 {{ collection_totals.missing_abstracts }} 篇摘要{% endif %}</button>
+  <button class="text-button" type="button" popovertarget="paper-checks">{{ icon('info') }}每日渠道检查</button>
+</nav>
+{% endif %}
+{% elif not previous and board != 'priority' %}<div class="empty"><h2>尚未采集论文目录</h2><p>选择「检查更新」开始采集。</p><button class="text-button" type="button" popovertarget="paper-checks">{{ icon('info') }}每日渠道检查</button></div>{% endif %}
+
+{% if previous or preview_ready or board == 'priority' %}
+{% if preview_ready %}<p class="notice" role="status">当前预览已有评分的 {{ ready_preview|length }} 篇论文。{% if previous %} <a href="{{ url_for('conference_library' if kind == 'conferences' else 'papers_library', year=year, period=period, board=board or None, preview='published') }}">查看已发布榜单</a>{% endif %}</p>{% elif board != 'priority' %}<p class="scope-note">发布于 {{ previous.published_at|localtime }}{% if board == 'arxiv' %} · {{ previous.start|localtime }} 至 {{ previous.cutoff|localtime }}{% endif %}{% if stale %} · 使用上次画像或模型{% endif %}{% if batch and (batch.id != previous.id) %} · 新批次尚未发布{% if ready_preview %} · <a href="{{ url_for('conference_library' if kind == 'conferences' else 'papers_library', year=year, period=period, board=board or None, preview='ready') }}">预览含新补摘要的 {{ ready_preview|length }} 篇排名</a>{% endif %}{% endif %}</p>{% endif %}
+
+<div id="paper-results" class="section-heading"><h2>{{ '优先阅读' if board == 'priority' else board_label or {'kept':'研究阅读列表','review':'待核验论文','excluded':'暂时筛除的论文','all':'全部排名'}[screening] }} · {{ count }} 篇</h2>{% if board != 'priority' and previous and not preview_ready and not stale %}<a class="download-link" href="{{ url_for('paper_library_export', batch_id=previous.id, document='ranking', period=period) if board else url_for('paper_library_export', batch_id=previous.id, document='ranking') }}">导出 {{ total_ranked }} 篇排名与摘要</a>{% endif %}</div>
+
+<section class="paper-filter-panel" aria-label="论文筛选">
+  <div class="paper-filter-row">
+    {% if kind == 'conferences' %}
+    <span class="paper-filter-label">相关性</span>
+    <nav class="paper-screen-tabs" aria-label="按研究相关性查看">
+      {% for value, label in [('kept','保留'),('review','待核验'),('excluded','已筛除'),('all','全部')] %}<a href="{{ screening_url(value) }}" class="{{ 'active' if screening == value }}" {{ 'aria-current=page' if screening == value }}>{{ label }} <strong>{{ screening_counts[value] }}</strong></a>{% endfor %}
+    </nav>
+    <span class="hot-divider" aria-hidden="true"></span>
+    {% endif %}
+    <span class="paper-filter-label">阅读态</span>
+    <nav class="range-tabs paper-reading-tabs" aria-label="按阅读状态筛选">
+      {% for key, label, cnt in [('', '待读', reading_counts.unread), ('star', '★ 收藏', reading_counts.star), ('read', '已读', reading_counts.read), ('all', '含已读', reading_counts.all)] %}<a href="{{ screening_url(screening, excluded_topic, tier or 'all', key) if kind == 'conferences' else reading_url(key) }}" class="{{ 'active' if reading == key }}">{{ label }} <strong>{{ cnt }}</strong></a>{% endfor %}
+    </nav>
+  </div>
+  {% if kind == 'conferences' and screening in ('kept', 'all') %}
+  <div class="paper-filter-row">
+    <span class="paper-filter-label">分数档</span>
+    <nav class="range-tabs paper-tier-tabs" aria-label="按分数分层">
+      {% for key, label, cnt in [('top', '≥90 必读', tier_counts.top), ('must', '≥85 精读', tier_counts.must), ('skim', '70–84 略读', tier_counts.skim), ('adjacent', '50–69 参考', tier_counts.adjacent), ('all', '全部', tier_counts.all)] %}<a href="{{ screening_url(screening, '', key, reading) }}" class="{{ 'active' if (tier == key) or (key == 'all' and tier == '') }}">{{ label }} <strong>{{ cnt }}</strong></a>{% endfor %}
+    </nav>
+  </div>
+  {% endif %}
+  {% if board != 'priority' %}
+  <form class="paper-toolbar" method="get" action="#paper-results"><input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="screening" value="{{ screening }}"><input type="hidden" name="excluded_topic" value="{{ excluded_topic }}">{% if board %}<input type="hidden" name="board" value="{{ board }}">{% endif %}{% if preview_ready %}<input type="hidden" name="preview" value="ready">{% endif %}{% if reading %}<input type="hidden" name="reading" value="{{ reading }}">{% endif %}<input name="q" value="{{ q }}" placeholder="搜索论文标题或摘要" aria-label="搜索论文"><select name="source" aria-label="筛选来源" data-auto-submit="1"><option value="">所有来源</option>{% for g in ranking_groups %}<option value="{{ g.id }}" {{ 'selected' if source_id == g.id }}>{{ g.venue if g.kind == 'journal' else g.name }}</option>{% endfor %}</select><select name="direction" aria-label="筛选研究方向" data-auto-submit="1"><option value="">所有研究方向</option>{% for name in directions %}<option value="{{ name }}" {{ 'selected' if direction == name }}>{{ name }}</option>{% endfor %}</select><button class="paper-button">筛选</button>{% if q or source_id or direction %}<a class="subtle" href="{{ url_for('conference_library' if kind == 'conferences' else 'papers_library', year=year, period=period, board=board or None) }}#paper-results">重置</a>{% endif %}</form>
+  {% endif %}
+  {% if kind == 'conferences' %}
+  <details class="paper-exclusion-overview" {{ 'open' if screening == 'excluded' }}><summary>筛除了哪些研究主题？共 {{ screening_counts.excluded }} 篇</summary>
+  <p class="scope-note">AI 建议略过且低于 50 分、证据把握中高的论文从默认列表收起。以下按讨论主题归类；可随时查看全部论文。</p>
+  <div class="paper-exclusion-grid">
+  <a class="{{ 'active' if screening == 'excluded' and not excluded_topic }}" href="{{ screening_url('excluded') }}"><span>全部筛除项</span><strong>{{ screening_counts.excluded }}</strong></a>
+  {% for key, category in exclusion_topics.items() if category.count %}<a class="{{ 'active' if excluded_topic == key }}" href="{{ screening_url('excluded', key) }}"><span>{{ category.label }}</span><strong>{{ category.count }}</strong></a>{% endfor %}
+  </div></details>
+  {% endif %}
+</section>
+
+{% if items %}
+<ol class="paper-ranking" start="{{ (page-1)*size+1 }}">
+{% for item in items %}
+{% set score_tier = 'score-high' if item.ai.score >= 85 else 'score-mid' if item.ai.score >= 70 else 'score-low' %}
+<li class="card {{ 'is-read' if item.reading_state in ('read', 'skip') }}" value="{{ item.rank }}">
+  <div class="paper-ranked-title">
+    <span class="hot-number">{{ item.rank }}</span>
+    <div>
+      <h2><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h2>
+      <span class="paper-provenance">{% if item.journal %}<b>{{ 'ACM' if item.journal == 'TOCS' else 'IEEE' }} {{ item.journal }}</b>{% if item.volume and item.issue %} · 第 {{ item.volume }} 卷第 {{ item.issue }} 期{% endif %}{% if ccf.get(item.journal) %} · CCF {{ ccf[item.journal] }}{% endif %}{% elif board %}arXiv 预印本{% if item.date %} · {{ (item.date|localtime).split(' ')[0] }}{% endif %}{% else %}{{ item.sources|join(' · ') }}{% endif %}</span>
+    </div>
+    <strong class="ai-score {{ score_tier }}">{{ item.ai.score }}<small>分</small></strong>
+  </div>
+  {% if kind == 'conferences' and item.screening.state == 'excluded' %}<p class="paper-exclusion-note"><strong>暂时筛除 · {{ item.screening.label }}</strong><br>筛除理由（AI）：{{ item.ai.reason }}<br><small>AI 评分 {{ item.ai.score }} &lt; 50，建议略过，把握 {{ {'high':'高','medium':'中'}[item.ai.confidence] }}。{% if item.screening.evidence %}主题归类依据：{{ item.screening.origin }}命中「{{ item.screening.evidence }}」。{% else %}未找到可靠的主题关键词，待人工归类。{% endif %}</small></p>
+  {% else %}<p class="hot-relevance"><span>AI 评估</span>{{ item.ai.reason }}</p>{% if kind == 'conferences' and item.screening.state == 'review' %}<p class="paper-exclusion-note">待核验：模型判断不确定或把握较低，暂不按无关论文筛除。</p>{% endif %}{% endif %}
+  <p class="scope-note"><strong>{{ {'read':'建议精读','skim':'建议略读','skip':'关联较弱','uncertain':'证据不足'}[item.ai.decision] }}</strong> · {{ item.ai.next_step }}</p>
+  {% if item.versions %}<p class="paper-versions">{% for version in item.versions %}<a href="{{ version.url }}" target="_blank" rel="noopener noreferrer">{{ version.label }}</a>{% endfor %}</p>{% endif %}
+  <div class="card-footer">
+    <details><summary>完整原始摘要</summary><p class="paper-abstract">{{ item.summary }}</p><small class="muted">摘要来源：{{ item.summary_source }}</small></details>
+    {{ paper_buttons(item, reading, ('star', 'read', 'skip')) }}
+  </div>
+</li>
+{% endfor %}
+</ol>
+{% else %}<section class="empty"><p>{{ '暂无符合优先阅读条件的论文。' if board == 'priority' else '当前范围没有论文。' }}</p></section>{% endif %}
+{% if count > size %}<nav class="pagination" aria-label="论文排名分页">{% if page > 1 %}<a href="{{ page_url(page-1) }}">上一页</a>{% endif %}<span>{{ page }} / {{ (count+size-1)//size }} 页 · {{ count }} 篇</span>{% if page*size < count %}<a href="{{ page_url(page+1) }}">下一页</a>{% endif %}</nav>{% endif %}
+{% elif batch %}<section class="empty"><h2>本期排名尚未发布</h2><p>完成评估的论文会出现在这里。</p></section>{% endif %}
+{% if batch or board == 'priority' %}
+<div class="inspection-panel inspection-panel-wide paper-collection" id="paper-collection" popover role="dialog" aria-labelledby="paper-collection-title">
+  <header><h2 id="paper-collection-title">采集状态与补充资料</h2><button class="inspection-close" type="button" popovertarget="paper-collection" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  {% if board == 'priority' and collection_views %}
+    {% for scope in collection_views %}
+      <details>
+        <summary>{{ scope.label }}{% if scope.collection_totals.missing_abstracts %} · 缺 {{ scope.collection_totals.missing_abstracts }} 篇摘要{% endif %}</summary>
+        {{ collection_details(scope.batch, scope.period, scope.board, scope.collection_totals) }}
+      </details>
+    {% endfor %}
+  {% elif batch %}
+    {{ collection_details(batch, period, board, collection_totals) }}
+  {% else %}
+    <p>尚未采集论文目录。</p>
+  {% endif %}
+</div>
+{% endif %}
+{{ channel_checks() }}
+{% endblock %}

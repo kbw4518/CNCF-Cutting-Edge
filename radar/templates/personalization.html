@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}研究画像{% endblock %}
+{% block subtitle %}Kubernetes · AI Infra · AI Agent{% endblock %}
+{% block content %}
+{% if saved %}<div class="notice" role="status">已保存。研究内容或模型变更后，需要更新排名。</div>{% endif %}
+{% if error %}<div class="notice warning" role="alert">{{ error }}</div>{% endif %}
+{% if ai_status.key_error %}<div class="notice warning" role="alert">{{ ai_status.key_error }}</div>{% endif %}
+<div class="personal-layout">
+<form class="profile-form" method="post" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="settings-panel">
+    <span class="eyebrow">RESEARCH PROFILE</span><h2>我的研究画像</h2>
+    
+    <label>学校 / 单位 <small>仅本地显示，不发送给模型</small><input name="institution" maxlength="80" value="{{ config.profile.institution }}"></label>
+    <label>已有基础<input name="background" maxlength="200" required value="{{ config.profile.background }}"></label>
+    <label>研究目标 <small>希望获得什么，不必重复方向细节</small><textarea name="goal" maxlength="400" rows="2" required>{{ config.profile.goal }}</textarea></label>
+    <fieldset class="research-directions"><legend>优先方向 <small>可多选；分别判断，不要求同时命中</small></legend>
+      <div class="direction-options">{% for name, direction in directions.items() %}
+        <label class="direction-option"><input type="checkbox" name="topics" value="{{ name }}" {{ 'checked' if name in config.profile.topics }}><span><strong>{{ name }}</strong><small>{{ direction.scope }}</small></span></label>
+      {% endfor %}</div>
+    </fieldset>
+    <label>研究条件与判断标准<textarea name="constraints" maxlength="300" rows="3" placeholder="资源条件、关注指标，以及选择资料时的取舍">{{ config.profile.constraints }}</textarea></label>
+    <details class="settings-details"><summary>补充检索词与排除内容</summary>
+      <label>补充关键词 / 项目 <small>逗号分隔，补充英文术语或项目名即可</small><textarea name="keywords" maxlength="400" rows="2">{{ config.profile.keywords }}</textarea></label>
+      <label>不太关注的内容 <small>逗号分隔，作为降权参考</small><textarea name="avoid" maxlength="300" rows="2">{{ config.profile.avoid }}</textarea></label>
+    </details>
+  </section>
+  <details class="settings-panel settings-details" {% if error or ai_status.key_error or not ai_status.key_ready and not ai_status.local %}open{% endif %}>
+    <summary>模型接入与预算</summary>
+    <p>研究画像、资料标题和摘录会发送给所配置的模型服务。</p>
+    <label class="check-label"><input type="checkbox" name="enabled" value="1" {{ 'checked' if config.settings.enabled }}>启用 AI 画像筛选与排名</label>
+    <label>接口基础地址<input type="url" name="base_url" maxlength="400" value="{{ config.settings.base_url }}" placeholder="https://你的模型服务/兼容接口基础路径"><small>程序自动追加 /chat/completions；本机模型可用 http://127.0.0.1:端口/v1。</small></label>
+    <label>模型名称<input name="model" maxlength="120" value="{{ config.settings.model }}" placeholder="填写服务商提供的准确模型 ID"></label>
+    <label>API 密钥 <small>{{ '已在本机加密保存，重启自动读取；留空保留' if ai_status.key_source == 'saved' else '正在使用环境变量；可输入密钥改为本机加密保存' if ai_status.key_source == 'environment' else '未配置；本机模型可不填' }}</small><input type="password" name="api_key" maxlength="500" value="" autocomplete="new-password" placeholder="输入后点击保存，重启无需重填"><small>本机账户加密保存；更换接口地址后需重填。</small></label>
+    <details class="settings-details"><summary>高级接入选项</summary><label class="check-label"><input type="checkbox" name="clear_key" value="1">删除已保存的密钥（不影响环境变量；同时填写新密钥则替换）</label>
+    <label class="check-label"><input type="checkbox" name="json_mode" value="1" {{ 'checked' if config.settings.json_mode }}>请求 JSON 输出模式 <small>接口不支持时取消；返回内容仍须符合格式要求</small></label></details>
+    <label>每日 token 预算<input type="number" name="daily_tokens" min="1000" max="1000000" required value="{{ config.settings.daily_tokens }}"><small>不限制每日处理条数，按输入、输出及重试的 token 用量控制预算。</small></label>
+    <label class="check-label"><input type="checkbox" name="automatic" value="1" {{ 'checked' if config.settings.automatic }}>每轮采集后自动处理未评估候选</label>
+    <details class="settings-details"><summary>用量、重试与缓存规则</summary><p>资讯每批最多 10 条，每条摘录最多 650 字符；独立论文使用完整摘要。内容、画像与模型不变时复用结果。预算包含输入、输出与重试；无 usage 时保守计入预留。失败最多重试 5 次，仍失败则停止并保留进度；跨日停止。浏览与导出不调用模型。</p></details>
+  </details>
+  <button class="primary" type="submit">保存画像与模型设置</button>
+</form>
+<aside class="personal-sidebar">
+  <section class="settings-panel"><span class="eyebrow">TODAY'S USAGE</span><h2>今天的处理情况</h2>
+    <p>{{ ai_status.day }} · {{ zone }}<br>{{ '正在筛选…' if ai_status.running else 'AI 已启用' if ai_status.enabled else 'AI 未启用，热榜等待模型配置' }}</p>
+    {% if ai_status.budget_unlimited %}<p>{{ ai_status.day }} 今日不限额；次日自动恢复每日 {{ ai_status.daily_tokens }} token 上限。所有调用仍记录实际用量。</p>{% endif %}
+    <dl class="usage-stats"><div><dt>预算已用 / 预留</dt><dd>{{ ai_status.charged }} / {{ '今日不限额' if ai_status.budget_unlimited else ai_status.daily_tokens }}</dd></div><div><dt>已报告输入 tokens</dt><dd>{{ ai_status.input_tokens }}</dd></div><div><dt>已报告输出 tokens</dt><dd>{{ ai_status.output_tokens }}</dd></div><div><dt>今日尝试条数（不设上限）</dt><dd>{{ ai_status['items'] }}</dd></div><div><dt>调用次数</dt><dd>{{ ai_status.calls }}</dd></div></dl>
+    {% if ai_status.estimated_calls %}<p>{{ ai_status.estimated_calls }} 次调用尚无完整 usage，已按保守预留计入预算。</p>{% endif %}
+    {% if ai_status.last.get('message') %}<p role="status">{{ ai_status.last.message }}</p>{% endif %}
+    {% if ai_status.last_result and ai_status.last_result.status not in ('ok','disabled') %}<p role="status">{{ ai_status.last_result.message }}</p>{% endif %}
+    <p class="scope-note">画像 {{ ai_status.revision }} · 资讯与论文共用预算和缓存。</p>
+  </section>
+  <section class="settings-panel"><h2>待处理预览</h2><p id="personalization-preview" data-url="{{ url_for('personalization_preview') }}" role="status">正在读取待处理统计…</p>
+    <p id="personalization-reservation" hidden></p>
+    {% if not ai_status.key_ready and not ai_status.local %}<p>配置服务后，请填入密钥。密钥无需发到聊天中。</p>{% endif %}
+    <form method="post" action="{{ url_for('personalize_run') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="retry-label"><input type="checkbox" name="retry_failed" value="1">包含今天失败的条目（重试仍计入预算）</label><button class="primary" {{ 'disabled' if ai_status.running or not ai_status.enabled or (not ai_status.key_ready and not ai_status.local) }}>处理待筛选资讯</button></form>
+  </section>
+</aside>
+</div>
+{% endblock %}

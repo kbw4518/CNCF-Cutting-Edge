@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}需求发现{% endblock %}
+{% block subtitle %}{{ '从网友一线谈论与跨项目架构争议中凝练可发论文的研究方向' if layout == 'brief' else '网友谈论、跨项目讨论、生产瓶颈与架构提案原始信号库' }}{% endblock %}
+{% block operational_notices %}{% endblock %}
+{% block content %}
+<div class="demand-toolbar"><nav aria-label="需求视图"><a class="{{ 'selected' if layout=='brief' }}" href="{{ url_for('demand_discovery') }}">研究选题精选</a><a class="{{ 'selected' if layout=='all' }}" href="{{ url_for('demand_discovery',view='all') }}">全部信号线索</a></nav>
+<div class="demand-tools">
+  <a class="text-button" href="{{ url_for('sources', group='demands') }}">采集渠道</a>
+  <button class="text-button" type="button" popovertarget="{{ 'demand-run-details' if layout=='brief' else 'demand-intake-details' }}">{{ '筛选记录' if layout=='brief' else '收录与反Bug规则' }}</button>
+  <form method="post" action="{{ url_for('update_demand_brief') if layout=='brief' else url_for('collect_demands') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button id="demands-collect" class="primary" {{ 'disabled' if demand_view.running or running or ai_status.running }}>{{ '更新选题精选' if layout=='brief' else '采集多源信号' }}</button></form>
+</div></div>
+<div id="demands-progress" class="notice" role="status" aria-live="polite" data-running="{{ '1' if demand_view.running else '0' }}" data-revision="{{ demand_view.revision }}" {{ 'hidden' if not demand_view.running }}>{{ demand_view.progress or '正在检查社区风向与讨论渠道…' }}</div>
+{% if request.args.get('busy') %}<p class="notice">已有采集或评估任务正在运行，请完成后再更新。</p>{% endif %}
+{% set demand_ai = ai_status.last_by_scope.demands if ai_status.last_by_scope is defined else {} %}
+{% if not demand_view.running and demand_ai.get('status') == 'error' %}
+<div class="notice warning ranking-error" role="alert"><span>需求发现 AI 评估失败：{{ demand_ai.message }}</span><a href="{{ url_for('personalization') }}">检查模型设置</a></div>
+{% endif %}
+{% if layout=='brief' %}{% include 'demand_brief.html' %}{% else %}
+<div class="demand-topics" aria-label="按问题类型浏览">
+  <a class="{{ 'selected' if not topic }}" href="{{ topic_url('') }}">所有方向</a>
+  {% for name in demand_topics %}<a class="{{ 'selected' if topic == name }}" href="{{ topic_url(name) }}">{{ name }} <span>{{ topic_counts.get(name,0) }}</span></a>{% endfor %}
+</div>
+<form class="demand-filters" method="get"><input type="hidden" name="view" value="all">
+  <label>信号层级<select name="tier" data-auto-submit="1"><option value="" {{ 'selected' if not tier }}>全部信号层</option>{% for key,name in signal_tiers.items() %}<option value="{{ key }}" {{ 'selected' if tier==key }}>{{ name }}</option>{% endfor %}</select></label>
+  <label>相关范围<select name="level" data-auto-submit="1"><option value="" {{ 'selected' if not level }}>全部范围</option>{% for key,name in levels.items() %}<option value="{{ key }}" {{ 'selected' if level==key }}>{{ name }}</option>{% endfor %}</select></label>
+  <label>渠道<select name="source" data-auto-submit="1"><option value="">全部渠道</option>{% for channel in demand_view.channels if channel.enabled %}<option value="{{ channel.id }}" {{ 'selected' if source==channel.id }}>{{ channel.name }}</option>{% endfor %}</select></label>
+  <label>原始状态<select name="state" data-auto-submit="1"><option value="">全部状态</option>{% for key,name in [('feedback','网友谈论 / 一线吐槽'),('open','开放争论 / 待答'),('answered','已有回应'),('case','生产瓶颈复盘'),('closed','已关闭')] %}<option value="{{ key }}" {{ 'selected' if state==key }}>{{ name }}</option>{% endfor %}</select></label>
+  <label>排序<select name="order" data-auto-submit="1"><option value="priority" {{ 'selected' if order=='priority' }}>研究张力与风向优先</option><option value="updated" {{ 'selected' if order=='updated' }}>最近活动</option></select></label>
+  <label class="demand-search">搜索<input name="q" value="{{ query }}" placeholder="机制权衡、痛点吐槽或架构争议"></label>
+  {% if topic %}<input type="hidden" name="topic" value="{{ topic }}">{% endif %}<button type="submit">筛选</button>
+  {% if level or tier or source or state or query or topic %}<a class="subtle" href="{{ url_for('demand_discovery', view='all') }}">重置</a>{% endif %}
+</form>
+<div class="inspection-panel" id="demand-intake-details" popover role="dialog" aria-labelledby="demand-intake-title">
+  <header><h2 id="demand-intake-title">多源信号收录与反 Bug 规则</h2><button class="inspection-close" type="button" popovertarget="demand-intake-details" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  <p>以网友一线谈论（HN 评论与讨论串、Lobsters 系统社区、V2EX 实战吐槽）、跨项目架构讨论、生产瓶颈复盘及生态级 RFC/KEP/SEP 为主源；单仓库渠道开启严格提案过滤，直接丢弃连接断连、泄漏、超时、在途小 PR 等单项目工程 Bug。</p>
+  <p class="muted">列表排序结合社区讨论热度、多目标权衡张力与实战痛点词，不依赖模型评分。个体吐槽与提案均需交叉印证，不直接等同既定事实。</p>
+</div>
+<div class="demand-list-head">{{ count }} 条信号线索 · 第 {{ page }} 页</div>
+<section class="demand-list" aria-label="需求信号线索">
+{% for row in rows %}<article class="demand-card">
+  <h2><a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">{{ row.title }}</a></h2>
+  <div class="demand-meta"><span>{% if row.get('signal_label') %}<span class="brief-badge {{ 'reading-tag' if row.get('signal_tier') == 'rumor' }}">{{ row.signal_label }}</span> · {% endif %}{{ row.source_name }} · {{ {'open':'开放 / 待答','closed':'已关闭','answered':'已有回应','case':'生产瓶颈复盘','feedback':'网友谈论 / 一线反馈'}.get(row.state,row.state) }} · {{ row.updated[:10] }}</span>{% if row.comment_count is not none %}<span>{{ row.comment_count }} {{ '回答' if row.channel_kind=='stackexchange' else '跟帖/评论' }}</span>{% endif %}</div>
+  <details class="demand-detail"><summary>痛点摘录与网友讨论</summary>
+  <p>{{ row.evidence }}</p><p class="muted">{{ row.demand_kind }} · {{ row.evidence_status }} · 创建 {{ row.created[:10] }}{% if row.state_reason %} · {{ row.state_reason }}{% endif %}{% if row.comment_count is none %} · 回复待核验{% endif %}</p>
+  <div class="demand-tags">{% for name in row.topics %}<a href="{{ topic_url(name) }}">{{ name }}</a>{% endfor %}</div>
+  <p>{{ row.reason }}</p>{% if row.refresh_warning %}<p class="demand-error">{{ row.refresh_warning }}</p>{% endif %}{% if row.comments_retained_from_previous %}<p class="muted">本轮未取得回复正文，下列为上次保存的摘录。</p>{% endif %}<pre>{{ row.excerpt }}</pre><a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">打开完整原始讨论</a>
+  {% for comment in row.comments %}<blockquote><p>{{ comment.body[:1800] }}</p><a href="{{ comment.url }}" target="_blank" rel="noopener noreferrer">{{ comment.author|default('网友回复',true) }} · {{ comment.created[:10] }}</a></blockquote>{% endfor %}
+  {% if not row.comments_complete %}<p class="muted">讨论为部分高信息量摘录；完整跟帖及最新进展请查看原文。</p>{% endif %}</details>
+</article>{% else %}<p class="empty">当前条件没有匹配线索，可切换信号层级、范围或渠道。</p>{% endfor %}
+</section>
+<nav class="demand-pagination" aria-label="需求分页">{% if page>1 %}<a href="{{ page_url(page-1) }}">上一页</a>{% endif %}{% if page*20<count %}<a href="{{ page_url(page+1) }}">下一页</a>{% endif %}</nav>
+{% endif %}
+{% endblock %}

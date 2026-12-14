@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}今日必读{% endblock %}
+{% block subtitle %}跨模块前沿晨报 · 一屏速览动态、论文、需求与活动{% endblock %}
+{% block operational_notices %}
+<div class="notice" id="activity-status" role="status" aria-live="polite" data-hide-idle="1" {{ 'hidden' if not running and not ai_status.running }}>{{ activity.message }}</div>
+{% endblock %}
+{% block content %}
+{% from '_paper_triage.html' import buttons as paper_buttons with context %}
+<section class="hub-kpi-strip" aria-label="今日概览">
+  <a class="hub-kpi" href="{{ url_for('index') }}"><span>近 7 天未读精选</span><strong>{{ unread_news_count }}</strong></a>
+  {% if paper_library_enabled %}<a class="hub-kpi" href="{{ url_for('papers_library') }}"><span>高分优先论文</span><strong>{{ top_papers|length }}</strong></a>{% endif %}
+  {% if demands_enabled %}<a class="hub-kpi" href="{{ url_for('demand_discovery') }}"><span>新需求主题</span><strong>{{ fresh_demands }}</strong></a>{% endif %}
+  {% if events_enabled %}<a class="hub-kpi" href="{{ url_for('beijing_events') }}"><span>近期北京活动</span><strong>{{ upcoming_events|length }}</strong></a>{% endif %}
+</section>
+
+{% if quick_topics or quick_keywords %}
+<section class="hub-topic-bar" aria-label="按主题跨模块聚合">
+  <span class="hub-topic-label">主题聚合：</span>
+  {% for topic in quick_topics %}<a class="hub-chip" href="{{ url_for('global_search', q=topic) }}">{{ topic }}</a>{% endfor %}
+  {% for kw in quick_keywords %}<a class="hub-chip subtle-chip" href="{{ url_for('global_search', q=kw) }}">{{ kw }}</a>{% endfor %}
+</section>
+{% endif %}
+
+<div class="hub-grid">
+  <section class="hub-panel" id="brief-news-scope" aria-labelledby="hub-news-title">
+    <header class="hub-panel-head">
+      <h2 id="hub-news-title">精选技术与模型动态</h2>
+      <div class="actions">
+        <button type="button" class="toggle-pill" data-hide-read-toggle="brief-news-scope" aria-pressed="false">隐藏已读</button>
+        <a href="{{ url_for('index') }}">完整热榜 →</a>
+      </div>
+    </header>
+    {% if top_news %}
+    <ul class="hub-list">
+      {% for item in top_news %}
+      {% set score_tier = 'score-high' if item.ai.score >= 85 else 'score-mid' if item.ai.score >= 70 else 'score-low' %}
+      <li class="brief-item {{ 'is-read' if item.read }}">
+        <div class="brief-item-top">
+          <a class="brief-item-title" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.ai.title if item.ai else item.title }}</a>
+          <strong class="hub-score {{ score_tier }}">{{ item.ai.score }}</strong>
+        </div>
+        <p class="brief-item-summary">{{ item.ai.summary }}</p>
+        <div class="brief-item-meta">
+          <span>{{ item.source }} · {{ item.date|localtime }}</span>
+          <div class="actions">
+            {% for action,label,value in [('read','已读' if item.read else '标为已读',0 if item.read else 1),('save','★ 已收藏' if item.important else '☆ 收藏',0 if item.important else 1)] %}
+            <form method="post" action="{{ url_for('entry') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_url" value="{{ item.feed_url }}"><input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="value" value="{{ value }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="text-button {{ 'selected' if action == 'save' and item.important }}" data-kbd-action="{{ action }}">{{ label }}</button></form>
+            {% endfor %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">近 7 天暂无符合阈值的 AI 精选动态，可前往<a href="{{ url_for('index') }}">研究热榜</a>更新排名或<a href="{{ url_for('index', view='all') }}">按需查看</a>。</p>{% endif %}
+  </section>
+
+  {% if paper_library_enabled %}
+  <section class="hub-panel" id="brief-papers-scope" aria-labelledby="hub-papers-title">
+    <header class="hub-panel-head">
+      <h2 id="hub-papers-title">高分优先论文</h2>
+      <div class="actions">
+        <a href="{{ url_for('papers_library') }}">全部论文 →</a>
+      </div>
+    </header>
+    {% if top_papers %}
+    <ul class="hub-list">
+      {% for paper in top_papers %}
+      {% set score_tier = 'score-high' if paper.ai.score >= 85 else 'score-mid' if paper.ai.score >= 70 else 'score-low' %}
+      <li class="brief-item {{ 'is-read' if paper.reading_state == 'read' }}">
+        <div class="brief-item-top">
+          <a class="brief-item-title" href="{{ paper.url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>
+          <strong class="hub-score {{ score_tier }}">{{ paper.ai.score }}</strong>
+        </div>
+        <p class="brief-item-summary">{{ paper.ai.reason }}</p>
+        <div class="brief-item-meta">
+          <span>{{ paper.sources|join(' · ') }}{% if paper._preview %} · 已收齐渠道预览{% endif %}{% if paper.ai.decision in ('read', 'skim') %} · {{ {'read':'建议精读','skim':'建议略读'}[paper.ai.decision] }}{% endif %}</span>
+          {{ paper_buttons(paper, 'daily', ('read', 'star')) }}
+        </div>
+        {% if paper.summary or paper.ai.next_step %}
+        <details class="brief-item-detail"><summary>摘要与核验建议</summary>
+          {% if paper.ai.next_step %}<p><strong>建议核验：</strong>{{ paper.ai.next_step }}</p>{% endif %}
+          {% if paper.summary %}<p>{{ paper.summary|truncate(360) }}</p>{% endif %}
+        </details>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">暂无已评估的高分论文，可在<a href="{{ url_for('conference_library') }}">年度会议论文</a>或<a href="{{ url_for('papers_library') }}">全部论文</a>中查看。</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if demands_enabled %}
+  <section class="hub-panel" aria-labelledby="hub-demands-title">
+    <header class="hub-panel-head"><h2 id="hub-demands-title">研究选题与一线风向</h2><a href="{{ url_for('demand_discovery') }}">需求发现 →</a></header>
+    {% if demand_cards %}
+    <ul class="hub-list">
+      {% for card in demand_cards %}
+      {% set syn = card.get('synthesis') %}
+      <li class="brief-item">
+        <div class="brief-item-top">
+          <a class="brief-item-title" href="{{ url_for('demand_discovery') }}">{{ syn.preview_title|default(syn.direction_title, true) if syn else card.lead.zh.title }}</a>
+        </div>
+        <p class="brief-item-summary">{{ syn.preview_problem|default(syn.core_tension, true) if syn else card.lead.zh.summary }}</p>
+        {% if syn or card.lead.assessment %}
+        <details class="brief-item-detail"><summary>展开依据</summary>
+          {% if syn %}<p><strong>一线风向：</strong>{{ syn.grassroots_pulse }}</p><p><strong>论文切口：</strong>{{ syn.paper_cut }}</p>{% else %}
+          {% if card.lead.assessment.reason %}<p><strong>相关性：</strong>{{ card.lead.assessment.reason }}</p>{% endif %}
+          {% if card.lead.assessment.next_step %}<p><strong>下一步：</strong>{{ card.lead.assessment.next_step }}</p>{% endif %}{% endif %}
+        </details>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">暂无新的未读研究选题精选。</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if events_enabled or cloud_conferences_enabled %}
+  <section class="hub-panel" aria-labelledby="hub-events-title">
+    <header class="hub-panel-head"><h2 id="hub-events-title">近期会议与北京活动</h2><span>{% if events_enabled %}<a href="{{ url_for('beijing_events') }}">北京活动</a>{% endif %}{% if events_enabled and cloud_conferences_enabled %} · {% endif %}{% if cloud_conferences_enabled %}<a href="{{ url_for('cloud_conferences') }}">云原生会议</a>{% endif %}</span></header>
+    {% if upcoming_events or upcoming_confs %}
+    <ul class="hub-list">
+      {% for ev in upcoming_events %}
+      <li class="brief-item">
+        <div class="brief-item-top"><a class="brief-item-title" href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">{{ ev.title }}</a><span class="hub-tag">北京 · {{ ev.date_label }}</span></div>
+        <div class="brief-item-meta"><span>{{ ev.venue }}</span><span>{{ ev.fee_label }}</span></div>
+      </li>
+      {% endfor %}
+      {% for conf in upcoming_confs %}
+      <li class="brief-item">
+        <div class="brief-item-top"><a class="brief-item-title" href="{{ url_for('cloud_conferences', event_id=conf.id) }}">{{ conf.name }}</a><span class="hub-tag">{{ conf.start }}</span></div>
+        <div class="brief-item-meta"><span>{{ conf.city }}</span><span>{{ '进行中' if conf.state == 'ongoing' else '即将举行' }}</span></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">近期暂无已确认的活动或会议。</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

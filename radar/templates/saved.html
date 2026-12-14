@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}我的收藏{% endblock %}
+{% block subtitle %}跨模块汇总 · 已收藏的技术动态与论文{% endblock %}
+{% block content %}
+{% from '_paper_triage.html' import buttons as paper_buttons with context %}
+<section class="hub-kpi-strip" aria-label="收藏概览">
+  <button class="hub-kpi" type="button" popovertarget="saved-news-scope"><span>收藏动态</span><strong>{{ saved_news|length }}</strong></button>
+  {% if paper_library_enabled %}<button class="hub-kpi" type="button" popovertarget="saved-papers-scope"><span>收藏论文</span><strong>{{ saved_papers|length }}</strong></button>{% endif %}
+</section>
+
+  <section class="inspection-panel inspection-panel-wide" id="saved-news-scope" popover role="dialog" aria-labelledby="saved-news-title">
+    <header><h2 id="saved-news-title">收藏的技术与模型动态</h2><button class="inspection-close" type="button" popovertarget="saved-news-scope" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+    <div class="actions">
+        <button type="button" class="toggle-pill" data-hide-read-toggle="saved-news-scope" aria-pressed="false">隐藏已读</button>
+        <a href="{{ url_for('index', view='all', saved=1) }}">按需查看中打开 →</a>
+    </div>
+    {% if saved_news %}
+    <ul class="hub-list">
+      {% for item in saved_news %}
+      {% set ai_score = item.ai.score if item.ai else 0 %}
+      {% set score_tier = 'score-high' if ai_score >= 85 else 'score-mid' if ai_score >= 70 else 'score-low' %}
+      <li class="brief-item {{ 'is-read' if item.read }}">
+        <div class="brief-item-top">
+          <a class="brief-item-title" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.ai.title if item.ai else item.title }}</a>
+          {% if item.ai %}<strong class="hub-score {{ score_tier }}">{{ item.ai.score }}</strong>{% endif %}
+        </div>
+        {% if item.ai and item.ai.summary %}<p class="brief-item-summary">{{ item.ai.summary }}</p>
+        {% elif item.summary %}<p class="brief-item-summary">{{ item.summary|truncate(220) }}</p>{% endif %}
+        <div class="brief-item-meta">
+          <span>{{ item.source }} · {{ item.date|localtime }}</span>
+          <div class="actions">
+            {% for action,label,value in [('read','已读' if item.read else '标为已读',0 if item.read else 1),('save','★ 已收藏' if item.important else '☆ 收藏',0 if item.important else 1)] %}
+            <form method="post" action="{{ url_for('entry') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_url" value="{{ item.feed_url }}"><input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="value" value="{{ value }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="text-button {{ 'selected' if action == 'save' and item.important }}" data-kbd-action="{{ action }}">{{ label }}</button></form>
+            {% endfor %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">暂无收藏的动态，可在<a href="{{ url_for('daily_brief') }}">今日必读</a>或<a href="{{ url_for('index') }}">研究热榜</a>中点击「☆ 收藏」。</p>{% endif %}
+  </section>
+
+  {% if paper_library_enabled %}
+  <section class="inspection-panel inspection-panel-wide" id="saved-papers-scope" popover role="dialog" aria-labelledby="saved-papers-title">
+    <header><h2 id="saved-papers-title">收藏的论文</h2><button class="inspection-close" type="button" popovertarget="saved-papers-scope" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+    <div class="actions">
+        <a href="{{ url_for('papers_library', reading='star') }}">全部论文 →</a>
+        <a href="{{ url_for('conference_library', reading='star') }}">会议论文 →</a>
+    </div>
+    {% if saved_papers %}
+    <ul class="hub-list">
+      {% for paper in saved_papers %}
+      {% set score_tier = 'score-high' if paper.ai.score >= 85 else 'score-mid' if paper.ai.score >= 70 else 'score-low' %}
+      <li class="brief-item {{ 'is-read' if paper.reading_state == 'read' }}">
+        <div class="brief-item-top">
+          <a class="brief-item-title" href="{{ paper.url }}" target="_blank" rel="noopener noreferrer">{{ paper.title }}</a>
+          <strong class="hub-score {{ score_tier }}">{{ paper.ai.score }}</strong>
+        </div>
+        <p class="brief-item-summary">{{ paper.ai.reason }}</p>
+        <div class="brief-item-meta">
+          <span>{{ paper.sources|join(' · ') }}{% if paper._preview %} · 已收齐渠道预览{% endif %}{% if paper.ai.decision in ('read', 'skim') %} · {{ {'read':'建议精读','skim':'建议略读'}[paper.ai.decision] }}{% endif %}</span>
+          {{ paper_buttons(paper, 'star', ('read', 'star')) }}
+        </div>
+        {% if paper.summary or paper.ai.next_step %}
+        <details class="brief-item-detail"><summary>摘要与核验建议</summary>
+          {% if paper.ai.next_step %}<p><strong>建议核验：</strong>{{ paper.ai.next_step }}</p>{% endif %}
+          {% if paper.summary %}<p>{{ paper.summary|truncate(360) }}</p>{% endif %}
+        </details>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hub-empty">暂无收藏的论文，可在<a href="{{ url_for('daily_brief') }}">今日必读</a>、<a href="{{ url_for('conference_library') }}">年度会议论文</a>或<a href="{{ url_for('papers_library') }}">全部论文</a>中点击「☆ 收藏」。</p>{% endif %}
+  </section>
+  {% endif %}
+{% endblock %}

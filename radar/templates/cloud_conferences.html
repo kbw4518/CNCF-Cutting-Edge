@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}{{ event.name if event else '云原生会议' }}{% endblock %}
+{% block subtitle %}
+{% if event %}
+  <a class="subtle conf-back" href="{{ back_url }}">{{ icon('arrow-left') }} 返回会议时间线</a>
+  <span>{{ event.start }} 至 {{ event.end }}</span><span>{{ event.city }}</span>
+  <span class="conf-state {{ event.state }}">{{ states[event.state] }}</span>
+{% endif %}
+{% endblock %}
+{% block page_action %}
+{% if not event or view == 'ranking' or event.programmes or event.official_agenda or event.calendar_source %}
+<form class="collect-form" method="post" action="{{ url_for('update_cloud_conferences') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="event_id" value="{{ event.id if event else '' }}">
+  <input type="hidden" name="year" value="{{ year }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  {% for key, value in origin.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  {% for key, value in scope.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  <button type="submit" class="primary" {{ 'disabled' if busy }}>{{ icon('refresh') }} {{ '更新研究排序' if view == 'ranking' else '更新议程与资料' }}</button>
+  {% if view == 'ranking' %}<input type="hidden" name="action" value="rank">{% endif %}
+</form>
+{% endif %}
+{% endblock %}
+{% macro links(assets) %}
+  {% if assets %}<ul class="conf-links">{% for a in assets %}
+    <li><a href="{{ a.url }}" target="_blank" rel="noopener noreferrer">{{ icon(a.kind if a.kind in ('video','code') else 'files') }} {{ a.title }}</a><small>{{ a.source }}</small></li>
+  {% endfor %}</ul>{% endif %}
+{% endmacro %}
+{% macro talk(row, show_meta=true) %}
+  {% if show_meta %}<div class="conf-meta"><time datetime="{{ row.start }}">{{ row.start.replace('T', ' ')[:16] }}</time> <span>{{ row.room }}</span></div>{% endif %}
+  {% if row.people %}<p class="conf-people">{{ row.people|join('、') }}</p>{% endif %}
+  {% if row.tracks %}<p class="conf-tracks">{{ row.tracks|join(' / ') }}</p>{% endif %}
+  {% if row.summary %}<p class="conf-abstract">{{ row.summary }}</p>{% else %}<p class="conf-muted">官方议程暂无摘要。</p>{% endif %}
+  {% set direct = row.materials|rejectattr('related')|list %}
+  {% set related = row.materials|selectattr('related')|list %}
+  {% if direct %}<h4>演讲资料</h4>{{ links(direct) }}{% endif %}
+  {% if related %}<h4>延伸阅读</h4>{{ links(related) }}{% endif %}
+  <p class="conf-source"><a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">官方场次</a></p>
+{% endmacro %}
+{% macro resource_icons(row) %}
+  <span class="conf-resource-icons">{% for key in ('slides', 'video', 'code') %}{% if row.materials|rejectattr('related')|selectattr('kind', 'equalto', key)|list %}<span title="{{ material_types[key] }}" aria-label="{{ material_types[key] }}">{{ icon('files' if key == 'slides' else key) }}</span>{% endif %}{% endfor %}</span>
+{% endmacro %}
+{% block content %}
+{% if busy %}
+  <p class="conf-notice" role="status" data-conference-busy>正在处理会议资料或排序。<a href="">刷新进度</a></p>
+{% elif request.args.get('busy') %}<p class="conf-notice" role="status">另一项会议任务正在处理。</p>{% endif %}
+{% set cc_ai = ai_status.last_by_scope.cloud_conferences if ai_status.last_by_scope is defined else {} %}
+{% if not busy and (ranking_report.status == 'error' or (cc_ai.get('status') == 'error' and ranking_report.status != 'ok')) %}
+  <div class="notice warning ranking-error" role="alert">
+    <span>云原生会议研究排序失败：{{ cc_ai.get('message') or '模型请求失败，已保存完成的评估。' }}</span>
+    <a href="{{ url_for('personalization') }}">检查模型设置</a>
+    <form method="post" action="{{ url_for('update_cloud_conferences') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="event_id" value="{{ event.id if event else '' }}"><input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="view" value="ranking"><input type="hidden" name="action" value="rank"><button class="text-button">重试研究排序</button></form>
+  </div>
+{% endif %}
+<nav class="conf-tabs" aria-label="会议视图">
+  {% if event %}
+    <a href="{{ url_for('cloud_conferences', event_id=event.id, view='guide', **scoped_link) }}" {% if view == 'guide' %}aria-current="page"{% endif %}>研究导览</a>
+    <a href="{{ url_for('cloud_conferences', event_id=event.id, view='agenda', **scoped_link) }}" {% if view == 'agenda' %}aria-current="page"{% endif %}>完整议程</a>
+    <a href="{{ url_for('cloud_conferences', event_id=event.id, view='ranking', **scoped_link) }}" {% if view == 'ranking' %}aria-current="page"{% endif %}>研究排序</a>
+  {% else %}
+    <a href="{{ url_for('cloud_conferences', year=year) }}" {% if view == 'timeline' %}aria-current="page"{% endif %}>年度时间线</a>
+    <a href="{{ url_for('cloud_conferences', year=year, view='ranking') }}" {% if view == 'ranking' %}aria-current="page"{% endif %}>年度研究榜</a>
+  {% endif %}
+</nav>
+{% if not event %}
+  <form class="conf-filters" method="get">
+    <input type="hidden" name="view" value="{{ view }}">
+    <label>年份<select name="year">{% for y in years %}<option {{ 'selected' if y == year }}>{{ y }}</option>{% endfor %}</select></label>
+    {% if view == 'timeline' %}
+    <label>地区<select name="region"><option value="">全部地区</option>{% for r in regions %}<option {{ 'selected' if r == region }}>{{ r }}</option>{% endfor %}</select></label>
+    <label>状态<select name="state"><option value="">全部状态</option>{% for key, label in states.items() %}<option value="{{ key }}" {{ 'selected' if key == state }}>{{ label }}</option>{% endfor %}</select></label>
+    {% else %}
+    <label>研究方向<select name="topic"><option value="">全部方向</option>{% for t in topics %}<option {{ 'selected' if t == topic }}>{{ t }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <button type="submit">{{ icon('search') }}筛选</button>
+  </form>
+{% endif %}
+{% if event %}
+  {% if event.description %}<p class="conf-event-description">{{ event.description }}</p>{% endif %}
+  {% if view == 'guide' %}<details class="conf-guide-info"><summary>会议资料与议程覆盖</summary>{% endif %}
+  <div class="conf-overview">
+    {% if event.rows %}
+      <div class="conf-stat"><strong>{{ event.technical }}</strong><span>技术场次</span></div>
+      <div class="conf-stat"><strong>{{ event.media.slides|default(0) }}</strong><span>场有讲义</span></div>
+      <div class="conf-stat"><strong>{{ event.media.video|default(0) }}</strong><span>场有回放</span></div>
+      <div class="conf-stat"><strong>{{ event.media.code|default(0) }}</strong><span>场有代码或演示</span></div>
+    {% endif %}
+    <div class="conf-overview-links">
+      <a href="{{ event.url }}" target="_blank" rel="noopener noreferrer">会议官网</a>
+      {% if event.official_agenda %}<a href="{{ event.official_agenda }}" target="_blank" rel="noopener noreferrer">官方议程</a>{% endif %}
+      {% if event.video %}<a href="{{ event.video }}" target="_blank" rel="noopener noreferrer">官方视频频道</a>{% endif %}
+      {% if event.supplements %}{% for title, url in event.supplements.items() %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>{% endfor %}{% endif %}
+    </div>
+  </div>
+  {% if event.programmes and event.state == 'past' %}
+  <details class="conf-coverage">
+    <summary>{{ '已核对官方日程网格' if event.verified else '议程采集待核对' }}</summary>
+    <ul>{% for p in event.programmes %}
+      <li><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">{{ p.name }}</a> {{ p.count }} 场{% if p.error %}<span> · {{ p.error }}</span>{% endif %}</li>
+    {% endfor %}</ul>
+  </details>
+  {% endif %}
+  {% if view == 'guide' %}</details>{% endif %}
+{% endif %}
+{% if view == 'timeline' %}
+  {% if discovery.status == 'error' %}<p class="conf-notice">官方会议日历更新失败，已保留此前收录的会议。</p>{% endif %}
+  <div class="conf-yearline">
+    <div><strong>{{ year }}</strong><span>{{ count }} 场会议</span></div>
+    {% if anchor %}<a href="#{{ anchor }}">{{ '跳到下一场' if months[-1][1][-1].state != 'past' else '跳到最近一场' }}</a>{% endif %}
+  </div>
+  {% for month, editions in months %}
+  <section class="conf-month" aria-label="{{ month|int }} 月">
+    <h2><span>{{ month }}</span> 月</h2>
+    <ol class="conf-timeline">
+    {% for e in editions %}
+      <li id="{{ e.id }}" class="conf-node {{ e.state }}">
+        <a class="conf-entry" href="{{ url_for('cloud_conferences', event_id=e.id, from_region=region or none, from_state=state or none) }}">
+          <span class="conf-entry-date"><time datetime="{{ e.start }}">{{ e.start[8:10] }}</time>{% if e.start != e.end %}<span>至 {{ e.end[5:10].replace('-', '.') }}</span>{% endif %}</span>
+          <div class="conf-entry-main"><div class="conf-entry-meta"><span>{{ e.city }} · {{ e.region }}</span><span class="conf-state {{ e.state }}">{{ states[e.state] }}</span></div>
+          <h3>{{ e.name }}</h3>
+          <p>{% if e.technical %}{{ e.technical }} 个技术场次 · {{ e.media.slides|default(0) }} 场有讲义{% elif e.state == 'past' %}{{ '官方议程' if e.official_agenda else '会议档案' }}{% else %}会议日期已公布{% endif %}</p></div>
+          <span class="conf-chevron" aria-hidden="true">{{ icon('chevron') }}</span>
+        </a>
+        {% if e.programmes|length > 1 or children[e.id] %}<details class="conf-subprogrammes" {% if request.args.get('expand') == e.id %}open{% endif %}><summary>同场专题</summary>
+          <div>
+            {% for p in e.programmes[1:] %}<a href="{{ url_for('cloud_conferences', event_id=e.id, programme=p.name, from_region=region or none, from_state=state or none) }}">{{ p.name }}</a>{% endfor %}
+            {% for child in children[e.id] %}<a href="{{ url_for('cloud_conferences', event_id=child.id, from_region=region or none, from_state=state or none) }}">{{ child.name }}</a>{% endfor %}
+          </div>
+        </details>{% endif %}
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+  {% else %}<p class="conf-empty">当前筛选下没有会议。</p>{% endfor %}
+{% elif view == 'guide' %}
+  {% if programme or track %}
+    <p class="conf-result">{{ programme }}{% if programme and track %} · {% endif %}{{ track }} · <a href="{{ url_for('cloud_conferences', event_id=event.id, **origin) }}">全会导览</a></p>
+  {% endif %}
+  {% if side_events %}
+    <details class="conf-guide-side" {{ 'open' if not track }}>
+      <summary>按同场活动浏览</summary>
+      <ul>
+        {% for label, total in side_events %}<li><a href="{{ url_for('cloud_conferences', event_id=event.id, view='guide', programme=programme, track=label, **origin) }}" {% if track == label %}aria-current="true"{% endif %}>{{ label }} <small>{{ total }} 场</small></a></li>{% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+  {% for group in guide %}
+    <section class="conf-guide-topic">
+      <header>
+        <h2>{{ group.topic }}</h2>
+        <a href="{{ url_for('cloud_conferences', event_id=event.id, view='ranking', topic=group.topic, **scoped_link) }}">查看 {{ group.count }} 场</a>
+      </header>
+      {% if group['items'] %}
+        <ul>
+          {% for d in group['items'] %}
+          <li>
+            <div>
+              <a class="conf-guide-title" href="{{ url_for('cloud_conferences', event_id=event.id, session=d.row.id, _anchor='session-' + d.row.id, **scoped_link) }}">{{ d.ai.title if d.ai else d.row.title }}</a>
+              <p>{% if d.ai %}{{ d.ai.reason }}{% else %}规则匹配{% if d.row.tracks %} · {{ d.row.tracks[0] }}{% endif %}{% endif %}</p>
+            </div>
+            {{ resource_icons(d.row) }}
+          </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="conf-empty">
+      {% if event.rows %}当前范围暂无符合研究画像的场次。 <a href="{{ url_for('cloud_conferences', event_id=event.id, view='agenda', **scoped_link) }}">查看完整议程</a>
+      {% else %}{{ event.note or event.agenda_probe or ('本届公开议程尚未收录。' if event.state == 'past' else '等待主办方发布议程。') }}{% endif %}
+    </p>
+  {% endfor %}
+{% elif view == 'agenda' and event %}
+  {% if event.rows %}
+  <form class="conf-filters" method="get">
+    <input type="hidden" name="view" value="agenda">
+    {% for key, value in origin.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label class="conf-query">搜索场次<input name="q" value="{{ query }}" placeholder="演讲、讲者或主题"></label>
+    <label>日期<select name="day"><option value="">全部日期</option>{% for d in days %}<option {{ 'selected' if d == day }}>{{ d }}</option>{% endfor %}</select></label>
+    {% if programmes|length > 1 %}<label>会场<select name="programme"><option value="">全部会场</option>{% for p in programmes %}<option {{ 'selected' if p == programme }}>{{ p }}</option>{% endfor %}</select></label>{% endif %}
+    <label>主题<select name="track"><option value="">全部主题</option>{% for t in tracks %}<option {{ 'selected' if t == track }}>{{ t }}</option>{% endfor %}</select></label>
+    <label>资料<select name="media"><option value="">全部场次</option>{% for key, label in material_types.items() %}<option value="{{ key }}" {{ 'selected' if media == key }}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit">{{ icon('search') }}筛选</button>
+  </form>
+  <p class="conf-result">{{ length }} 个场次 · 当地时间（{{ event.zone }}）{% if session_id %} · <a href="{{ url_for('cloud_conferences', event_id=event.id, view='agenda', **scoped_link) }}">查看完整议程</a>{% endif %}</p>
+  <div class="conf-agenda">
+    {% for row in agenda %}
+    <details id="session-{{ row.id }}" class="conf-talk" {{ 'open' if session_id == row.id else '' }}>
+      <summary><time datetime="{{ row.start }}">{{ row.start[5:10].replace('-', '.') }}<strong>{{ row.start[11:16] }}</strong></time>
+        <span><strong>{{ row.title }}</strong><small>{{ row.people|join('、') if row.people else row.room }}</small></span>
+        {{ resource_icons(row) }}
+      </summary>
+      <div class="conf-talk-body">{{ talk(row) }}</div>
+    </details>
+    {% else %}<p class="conf-empty">没有符合条件的场次。</p>{% endfor %}
+  </div>
+  {% else %}
+    <p class="conf-empty">{{ event.note or event.agenda_probe or ('本届公开议程尚未收录。' if event.state == 'past' else '等待主办方发布议程。') }}</p>
+  {% endif %}
+{% elif view == 'ranking' %}
+  {% if event and counts.total %}<form class="conf-filters" method="get">
+    {% for key, value in origin.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    {% for key, value in scope.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <input type="hidden" name="view" value="ranking">
+    <label>研究方向<select name="topic"><option value="">全部方向</option>{% for t in topics %}<option {{ 'selected' if t == topic }}>{{ t }}</option>{% endfor %}</select></label>
+    <button type="submit">{{ icon('search') }}筛选</button>
+  </form>{% endif %}
+  {% if counts.total %}
+  <nav class="paper-screen-tabs" aria-label="按相关度分层">
+    {% for key, label, cnt in [('', '全部保留', tier_counts.all), ('must', '必读精读 ≥85', tier_counts.must), ('skim', '值得略读 70–84', tier_counts.skim), ('adjacent', '边缘参考 50–69', tier_counts.adjacent)] %}
+    <a class="{{ 'active' if tier == key }}" href="{{ url_for('cloud_conferences', event_id=event.id if event else None, year=year if not event else None, view='ranking', topic=topic or None, tier=key or None, **scoped_link) }}">{{ label }} <strong>{{ cnt }}</strong></a>
+    {% endfor %}
+  </nav>
+  <p class="conf-result">技术场次 {{ counts.total }} · AI 已初评 {{ counts.screened }} · 已复评 {{ counts.reviewed }}</p>
+  {% if ranking_report.status in ('budget','error','missing_key','disabled','busy','day_changed') %}
+    <p class="conf-notice">{{ {'budget':'本轮模型预算已用完。','error':'模型请求失败，已保存完成的评估。','missing_key':'研究画像缺少可用的模型密钥。','disabled':'研究画像尚未启用模型。','busy':'模型正在执行其他评估任务。','day_changed':'跨过每日预算结算时间，已保存完成的评估。'}[ranking_report.status] }}</p>
+  {% endif %}
+  <ol class="conf-ranking" start="{{ offset + 1 }}">
+  {% for d in ranked %}
+    <li class="conf-rank">
+      <span class="conf-rank-number">{{ offset + loop.index }}</span>
+      <div class="conf-rank-main">
+        {% if not event %}<a class="conf-muted" href="{{ url_for('cloud_conferences', event_id=d.event.id, view='ranking') }}">{{ d.event.name }}</a>{% endif %}
+        <h3><a href="{{ url_for('cloud_conferences', event_id=d.event.id, session=d.row.id, _anchor='session-' + d.row.id, **scoped_link) }}">{{ d.ai.title if d.ai else d.row.title }}</a></h3>
+        <p class="conf-tracks">{{ d.topics|join(' / ') }}</p>
+        {% if d.ai %}<p>{{ d.ai.summary }}</p><p>{{ d.ai.reason }}</p><p><strong>可验证问题</strong> {{ d.ai.next_step }}</p>
+        {% else %}<p class="conf-muted">命中画像术语 · 等待模型评估</p>{% endif %}
+        <details><summary>原议程与资料</summary><div class="conf-talk-body">{{ talk(d.row) }}</div></details>
+      </div>
+      <div class="conf-score"><strong>{{ d.ai.score if d.ai else d.rule }}</strong><small>{{ 'AI 复评' if d.reviewed else 'AI 初评' if d.ai else '规则' }}</small>
+      {% if d.ai %}<small>{{ {'high':'高把握','medium':'中把握','low':'低把握'}[d.ai.confidence] }}</small>{% endif %}</div>
+    </li>
+  {% else %}<li class="conf-empty">当前筛选下没有研究候选。</li>{% endfor %}
+  </ol>
+  {% else %}<p class="conf-empty">当前范围暂无可排序的技术场次。</p>{% endif %}
+{% endif %}
+{% if pages > 1 %}
+  <nav class="conf-pagination" aria-label="分页">
+    {% if number > 1 %}<a class="subtle" href="{{ page_url(number-1) }}">上一页</a>{% endif %}
+    <span>第 {{ number }} / {{ pages }} 页</span>
+    {% if number < pages %}<a class="subtle" href="{{ page_url(number+1) }}">下一页</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

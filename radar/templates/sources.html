@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}信息源{% endblock %}
+{% block subtitle %}{% if daily_at %}每日 {{ daily_at }} 检查 · {% endif %}下次 {{ next_run|localtime }}{% endblock %}
+{% block operational_notices %}<div class="notice" id="activity-status" role="status" data-hide-idle="1" {{ 'hidden' if not running and not ai_status.running and not ranking_status.get('running') }}>{{ activity.message }}</div>{% endblock %}
+{% block content %}
+{% set labels = {'ok':'完成','partial':'部分完成','error':'失败','waiting':'待补齐或核对','budget':'预算暂停','disabled':'自动评估关闭','missing_key':'待配置密钥','published':'已发布','busy':'等待其他任务','day_changed':'跨日暂停','ready':'待评估'} %}
+<section class="source-overview">
+  <div class="section-heading"><h2>需要处理</h2><a class="download-link" href="{{ url_for('collection_notices') }}">下载论文待补清单</a></div>
+  {% if last_run.finished %}
+  <p>最近一轮 {{ last_run.finished|localtime }} · {{ labels.get(last_run.status,last_run.status) }} · 新增 {{ last_run.new|default(0) }} 条</p>
+  {% if last_run.rankings %}<p>到期榜单 {{ labels.get(last_run.rankings.status,last_run.rankings.status) }} · 新评估 {{ last_run.rankings.processed }} 条</p>{% endif %}
+  {% if last_run.personalization %}<p>资讯评估 {{ labels.get(last_run.personalization.status,last_run.personalization.status) }} · 新评估 {{ last_run.personalization.processed }} 条</p>{% endif %}
+  {% if last_run.demands and last_run.demands.brief %}<p>需求整理 {{ labels.get(last_run.demands.brief.status,last_run.demands.brief.status) }} · 本轮处理 {{ last_run.demands.brief.processed }} 条</p>{% endif %}
+  {% for batch in last_run.paper_batches|default([]) %}<a class="source-task" href="{{ url_for('conference_library') if batch.kind == 'conferences' else url_for('papers_library', period=batch.period) if batch.kind == 'papers' else url_for('papers_library') }}">论文批次 {{ batch.id|default('') }} · {{ labels.get(batch.status,batch.status) }}</a>{% endfor %}
+  {% endif %}
+  {% if attention %}<details><summary>{{ attention|length }} 个来源需要核对</summary><ul class="source-alerts">{% for s in attention %}{% set panel_id = 'source-' ~ s.group ~ '-' ~ s.id ~ '-details' %}<li>{% if s.group == group %}<button class="text-button" type="button" popovertarget="{{ panel_id }}">{{ s.name }}</button>{% else %}<a href="{{ url_for('sources', group=s.group, _anchor=panel_id) }}">{{ s.name }}</a>{% endif %}<span>{{ s.status }}</span></li>{% endfor %}</ul></details>
+  {% else %}<p>当前范围没有需要处理的来源问题。</p>{% endif %}
+</section>
+<div class="section-heading"><h2>渠道目录</h2></div>
+<nav class="range-tabs source-tabs" aria-label="渠道分类">
+  {% for key, label in groups.items() %}<a href="{{ url_for('sources', group=key) }}" class="{{ 'active' if group == key }}" {% if group == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<p class="scope-note">{% for status, count in source_counts.items() if count %}{{ status }} {{ count }}{% if not loop.last %} · {% endif %}{% else %}暂无渠道{% endfor %}</p>
+{% if grouped_sources %}
+<section class="source-group" aria-label="{{ groups[group] }}">
+  <ul class="source-tiles">
+  {% for s in grouped_sources %}
+    {% set tile = 'source-' ~ s.group ~ '-' ~ s.id %}
+    {% set homepage = s.get('page_url') or s.get('homepage') or s.url %}
+    <li class="source-tile" id="{{ tile }}">
+      <a class="source-tile-link" href="{{ homepage }}" target="_blank" rel="noopener noreferrer" title="{{ s.name }}">
+        <span class="source-tile-name">{{ s.name }}</span>
+      </a>
+      <button class="source-tile-status {{ 'failed' if s.status == '检查失败' else 'pending' if s.status == '待核对' else 'good' if s.status == '今日检查成功' }}" type="button" popovertarget="{{ tile }}-details" title="{{ s.status }} · 查看详情" aria-label="{{ s.name }}：{{ s.status }}，查看详情"></button>
+      <div class="inspection-panel" id="{{ tile }}-details" popover role="dialog" aria-labelledby="{{ tile }}-heading">
+        <header><h3 id="{{ tile }}-heading">{{ s.name }}</h3><button class="inspection-close" type="button" popovertarget="{{ tile }}-details" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+        <p class="{{ 'source-error' if s.status in ('检查失败', '待核对') else 'muted' }}">{{ '失败或待核对详情 · ' if s.get('error') or s.get('warning') }}{{ s.status }}</p>
+        {% if s.get('monitor',{}).get('message') %}<p>{{ s.monitor.message }}</p>{% endif %}
+        {% if s.get('error') %}<p class="source-error">{{ s.error }}</p>{% endif %}
+        {% if s.get('warning') %}<p>{{ s.warning }}</p>{% endif %}
+        {% if s.get('attempted') %}<p>最近检查 {{ s.attempted|localtime }}{% if s.get('succeeded') %} · 最近成功 {{ s.succeeded|localtime }}{% endif %}</p>{% endif %}
+        {% if s.get('note') %}<p>{{ s.note }}</p>{% endif %}
+        {% if s.group == 'demands' %}
+        {% if s.get('focus_topic') %}<p class="muted">关注方向：{{ s.focus_topic }}</p>{% endif %}
+        {% if s.health.get('status') == 'ok' %}
+        <p>扫描 {{ s.health.scanned }} · 候选 {{ s.health.candidates }} · 收录 {{ s.health.kept }}{% if s.health.retained_incomplete %} · 沿用旧证据 {{ s.health.retained_incomplete }}{% endif %}</p>
+        {% if not s.health.scan_complete or s.health.note %}<p class="muted">{{ s.health.note }}{% if not s.health.scan_complete %} 本轮未覆盖完整采样范围。{% endif %}</p>{% endif %}
+        {% if s.health.excluded %}<details><summary>排除原因</summary><dl class="usage-stats">{% for reason,count in s.health.excluded.items() %}<div><dt>{{ reason }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl></details>{% endif %}
+        {% endif %}
+        {% endif %}
+        {% if s.get('materials_folder') %}<code class="paper-path">{{ s.materials_folder }}/</code>{% endif %}
+        <div class="source-details-links"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">采集地址</a>
+        {% if s.group == 'conference' %}<a href="{{ url_for('conference_library', year=s.year, source=s.id) }}#paper-results">查看会议论文</a>
+        {% elif s.group == 'papers' %}<a href="{{ url_for('papers_library', source=s.id) }}#paper-results">查看论文</a>
+        {% elif s.group == 'events' %}<a href="{{ url_for('beijing_events', _anchor='channel-' ~ s.id) }}">查看活动渠道</a>
+        {% elif s.group == 'demands' %}<a href="{{ url_for('demand_discovery', view='all', source=s.id, level='') }}">查看需求线索</a>{% endif %}</div>
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

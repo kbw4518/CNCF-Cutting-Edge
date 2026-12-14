@@ -1,0 +1,1561 @@
+{
+  "timezone": "Asia/Shanghai",
+  "interval_minutes": 1440,
+  "daily_at": "09:00",
+  "frontier_archive_since": "2026-10-01",
+  "ranking_schedule": {
+    "daily_since": "2026-11-06",
+    "week_since": "2026-10-26",
+    "month_since": "2026-10-01"
+  },
+  "sources": [
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes 官方博客",
+      "kind": "rss",
+      "url": "https://kubernetes.io/feed.xml",
+      "category": "上游",
+      "priority": 5,
+      "topics": [
+        "Kubernetes 上游"
+      ]
+    },
+    {
+      "id": "keps",
+      "name": "KEP 提案讨论",
+      "kind": "github_search",
+      "url": "https://github.com/kubernetes/enhancements",
+      "query": "repo:kubernetes/enhancements is:pr",
+      "category": "上游",
+      "priority": 5,
+      "topics": [
+        "Kubernetes 上游"
+      ],
+      "note": "追踪提案 PR 的创建、更新及合并；PR 更新可能只是讨论，不代表功能发布。"
+    },
+    {
+      "id": "kep-commits",
+      "name": "KEP 合并记录",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes/enhancements/commits/master.atom",
+      "category": "上游",
+      "priority": 4,
+      "topics": [
+        "Kubernetes 上游"
+      ],
+      "stage": "代码变更"
+    },
+    {
+      "id": "sig-scheduling",
+      "name": "SIG Scheduling 仓库动态",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes/community/commits/main/sig-scheduling.atom",
+      "category": "社区",
+      "priority": 4,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "社区文档变更",
+      "note": "覆盖社区仓库内的文件变更，不自动读取外部会议录音或 Google Docs。"
+    },
+    {
+      "id": "sig-node",
+      "name": "SIG Node 仓库动态",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes/community/commits/main/sig-node.atom",
+      "category": "社区",
+      "priority": 4,
+      "topics": [
+        "Kubernetes 上游"
+      ],
+      "stage": "社区文档变更"
+    },
+    {
+      "id": "sig-autoscaling",
+      "name": "SIG Autoscaling 仓库动态",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes/community/commits/main/sig-autoscaling.atom",
+      "category": "社区",
+      "priority": 4,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "社区文档变更"
+    },
+    {
+      "id": "cncf",
+      "name": "CNCF 官方博客",
+      "kind": "rss",
+      "url": "https://www.cncf.io/feed/",
+      "category": "生态",
+      "priority": 2,
+      "topics": [],
+      "note": "包含会员与社区投稿；请结合原文作者判断背景，不能将全部文章视为 CNCF 技术结论。"
+    },
+    {
+      "id": "cncf-announcements",
+      "name": "CNCF 官方公告",
+      "kind": "rss",
+      "url": "https://www.cncf.io/announcements/feed/",
+      "category": "生态",
+      "priority": 2,
+      "topics": [
+        "云原生生态"
+      ],
+      "stage": "官方公告"
+    },
+    {
+      "id": "lwkd",
+      "name": "LWKD 上游周报",
+      "kind": "rss",
+      "url": "https://lwkd.info/feed.xml",
+      "category": "社区",
+      "priority": 4,
+      "topics": [
+        "Kubernetes 上游"
+      ]
+    },
+    {
+      "id": "volcano-blog",
+      "name": "Volcano 中文博客",
+      "kind": "rss",
+      "url": "https://volcano.sh/zh-Hans/blog/rss.xml",
+      "category": "项目",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "ecosystem": "国内生态",
+      "project": "Volcano"
+    },
+    {
+      "id": "llmd-blog",
+      "name": "llm-d 技术博客",
+      "kind": "rss",
+      "url": "https://llm-d.ai/blog/rss.xml",
+      "category": "项目",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ]
+    },
+    {
+      "id": "vllm-blog",
+      "name": "vLLM 技术博客",
+      "kind": "rss",
+      "url": "https://vllm.ai/blog/rss.xml",
+      "category": "项目",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ]
+    },
+    {
+      "id": "kubeflow-blog",
+      "name": "Kubeflow 官方博客",
+      "kind": "rss",
+      "url": "https://blog.kubeflow.org/feed.xml",
+      "category": "项目",
+      "priority": 4,
+      "topics": [
+        "训练与作业"
+      ]
+    },
+    {
+      "id": "kueue",
+      "name": "Kueue 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes-sigs/kueue/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "volcano",
+      "name": "Volcano 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/volcano-sh/volcano/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Volcano"
+    },
+    {
+      "id": "hami",
+      "name": "HAMi 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/Project-HAMi/HAMi/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "HAMi"
+    },
+    {
+      "id": "kserve",
+      "name": "KServe 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kserve/kserve/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "llmd",
+      "name": "llm-d 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/llm-d/llm-d/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "llmd-router",
+      "name": "llm-d Router 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/llm-d/llm-d-router/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "note": "覆盖从 Gateway API Inference Extension 迁移的路由组件。"
+    },
+    {
+      "id": "gaie",
+      "name": "Gateway API Inference Extension",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "vllm",
+      "name": "vLLM 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/vllm-project/vllm/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "sglang",
+      "name": "SGLang 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/sgl-project/sglang/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "kuberay",
+      "name": "KubeRay 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/ray-project/kuberay/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "训练与作业"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "trainer",
+      "name": "Kubeflow Trainer 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kubeflow/trainer/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "训练与作业"
+      ],
+      "stage": "版本发布"
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv 系统论文",
+      "kind": "arxiv",
+      "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22agent+sandbox%22+OR+abs%3A%22agent+sandbox%22+OR+ti%3A%22agent+runtime%22+OR+abs%3A%22agent+runtime%22+OR+ti%3A%22agent+gateway%22+OR+abs%3A%22agent+gateway%22+OR+ti%3A%22agent+infrastructure%22+OR+abs%3A%22agent+infrastructure%22+OR+ti%3A%22model+context+protocol%22+OR+abs%3A%22model+context+protocol%22+OR+ti%3AOpenSandbox+OR+abs%3AOpenSandbox+OR+ti%3Aagentgateway+OR+abs%3Aagentgateway%29+OR+%28%28ti%3A%22LLM+agent%22+OR+abs%3A%22LLM+agent%22+OR+ti%3A%22LLM+agents%22+OR+abs%3A%22LLM+agents%22+OR+ti%3A%22AI+agent%22+OR+abs%3A%22AI+agent%22+OR+ti%3A%22AI+agents%22+OR+abs%3A%22AI+agents%22+OR+ti%3A%22coding+agent%22+OR+abs%3A%22coding+agent%22+OR+ti%3Aagentic+OR+abs%3Aagentic%29+AND+%28ti%3Asandbox+OR+abs%3Asandbox+OR+ti%3A%22warm+pool%22+OR+abs%3A%22warm+pool%22+OR+ti%3A%22cold+start%22+OR+abs%3A%22cold+start%22+OR+ti%3A%22durable+execution%22+OR+abs%3A%22durable+execution%22+OR+ti%3Acheckpoint+OR+abs%3Acheckpoint+OR+ti%3A%22fault+recovery%22+OR+abs%3A%22fault+recovery%22+OR+ti%3Aidempotency+OR+abs%3Aidempotency+OR+ti%3A%22tool+authorization%22+OR+abs%3A%22tool+authorization%22+OR+ti%3A%22tool+gateway%22+OR+abs%3A%22tool+gateway%22+OR+ti%3Amulti-tenancy+OR+abs%3Amulti-tenancy+OR+ti%3A%22resource+isolation%22+OR+abs%3A%22resource+isolation%22+OR+ti%3A%22admission+control%22+OR+abs%3A%22admission+control%22+OR+ti%3A%22rate+limiting%22+OR+abs%3A%22rate+limiting%22+OR+ti%3A%22prefix+cache%22+OR+abs%3A%22prefix+cache%22%29%29&sortBy=submittedDate&sortOrder=descending&max_results=50",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "预印本",
+      "note": "直接追踪 Agent 基础设施：沙箱与运行时、长任务与故障恢复、MCP 与网关治理。按自然周/月完整分页。",
+      "previous_urls": [
+        "https://export.arxiv.org/api/query?search_query=%28ti%3ALLM+OR+ti%3A%22large+language+model%22+OR+abs%3A%22large+language+model%22%29+AND+%28ti%3Aserving+OR+ti%3Ascheduling+OR+ti%3Ainference+OR+ti%3A%22KV+cache%22+OR+ti%3Adisaggregated+OR+ti%3A%22distributed+training%22+OR+abs%3A%22inference+serving%22+OR+abs%3A%22GPU+scheduling%22+OR+abs%3A%22KV+cache%22+OR+abs%3A%22resource+allocation%22%29&sortBy=submittedDate&sortOrder=descending&max_results=50",
+        "https://export.arxiv.org/api/query?search_query=(ti:%22LLM%22+OR+ti:%22large+language+model%22)+AND+(ti:%22serving%22+OR+ti:%22scheduling%22+OR+ti:%22inference%22+OR+ti:%22KV+cache%22+OR+ti:%22distributed%22)&sortBy=submittedDate&sortOrder=descending&max_results=50"
+      ]
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA 技术博客",
+      "kind": "rss",
+      "url": "https://developer.nvidia.com/blog/feed/",
+      "category": "厂商",
+      "priority": 1,
+      "topics": [],
+      "note": "仅与研究主题相关的内容进入精选；性能结论需阅读原文实验条件。"
+    },
+    {
+      "id": "koordinator-blog",
+      "name": "Koordinator 中文博客",
+      "kind": "rss",
+      "url": "https://koordinator.sh/zh-Hans/blog/rss.xml",
+      "category": "项目",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "ecosystem": "国内生态",
+      "project": "Koordinator",
+      "note": "关注混部、资源隔离与调度设计；历史文章保留来源日期。"
+    },
+    {
+      "id": "koordinator",
+      "name": "Koordinator 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/koordinator-sh/koordinator/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Koordinator"
+    },
+    {
+      "id": "aibrix-blog",
+      "name": "AIBrix 技术博客",
+      "kind": "rss",
+      "url": "https://aibrix.github.io/index.xml",
+      "category": "项目",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "ecosystem": "国内生态",
+      "project": "AIBrix",
+      "note": "项目官方博客；国内生态标签表示发起背景，不表示仅由国内团队维护或文章一定为中文。"
+    },
+    {
+      "id": "aibrix",
+      "name": "AIBrix 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/vllm-project/aibrix/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "AIBrix"
+    },
+    {
+      "id": "katalyst",
+      "name": "Katalyst 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kubewharf/katalyst-core/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "GPU 与调度"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Katalyst"
+    },
+    {
+      "id": "mooncake",
+      "name": "Mooncake 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kvcache-ai/Mooncake/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Mooncake"
+    },
+    {
+      "id": "flexkv",
+      "name": "FlexKV 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/taco-project/FlexKV/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "FlexKV"
+    },
+    {
+      "id": "fluid-blog",
+      "name": "Fluid 技术博客",
+      "kind": "rss",
+      "url": "https://fluid-cloudnative.github.io/blog/rss.xml",
+      "category": "项目",
+      "priority": 4,
+      "topics": [
+        "训练与作业"
+      ],
+      "ecosystem": "国内生态",
+      "project": "Fluid",
+      "note": "关注数据编排与缓存，文章可能为英文。"
+    },
+    {
+      "id": "fluid",
+      "name": "Fluid 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/fluid-cloudnative/fluid/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "训练与作业"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Fluid"
+    },
+    {
+      "id": "ai-tcg",
+      "name": "CNCF AI TCG",
+      "kind": "watch",
+      "url": "https://contribute.cncf.io/community/tcgs/artificial-intelligence/",
+      "category": "观察入口",
+      "priority": 1,
+      "topics": [],
+      "note": "人工观察入口；尚无经验证的稳定订阅，不计入自动采集成功率。"
+    },
+    {
+      "id": "kubecon",
+      "name": "KubeCon 官方议程与资料",
+      "kind": "watch",
+      "url": "https://www.cncf.io/events/kubecon-cloudnativecon/",
+      "category": "观察入口",
+      "priority": 1,
+      "topics": [],
+      "note": "会议资料按届次变化；相关资讯通过 CNCF 博客补充，演讲和录像需人工挑选。"
+    },
+    {
+      "id": "infoq",
+      "name": "InfoQ 中文资讯",
+      "kind": "watch",
+      "url": "https://www.infoq.cn/",
+      "category": "观察入口",
+      "priority": 1,
+      "topics": [],
+      "note": "作为中文线索入口；不默认全量抓取转载或绕过网站限制。"
+    },
+    {
+      "id": "arxiv-cloud",
+      "name": "arXiv 云原生系统论文",
+      "kind": "arxiv",
+      "url": "https://export.arxiv.org/api/query?search_query=%28cat%3Acs.DC+OR+cat%3Acs.OS+OR+cat%3Acs.NI+OR+cat%3Acs.PF+OR+cat%3Acs.SE%29+AND+%28ti%3AKubernetes+OR+abs%3AKubernetes+OR+ti%3A%22container+orchestration%22+OR+abs%3A%22container+orchestration%22+OR+ti%3Aserverless+OR+abs%3Aserverless+OR+ti%3Amicroservices+OR+abs%3Amicroservices+OR+ti%3A%22cloud+native%22+OR+abs%3A%22cloud+native%22+OR+ti%3A%22container+runtime%22+OR+abs%3A%22container+runtime%22%29+AND+%28ti%3Asandbox+OR+abs%3Asandbox+OR+ti%3A%22warm+pool%22+OR+abs%3A%22warm+pool%22+OR+ti%3A%22cold+start%22+OR+abs%3A%22cold+start%22+OR+ti%3A%22CPU+isolation%22+OR+abs%3A%22CPU+isolation%22+OR+ti%3A%22memory+isolation%22+OR+abs%3A%22memory+isolation%22+OR+ti%3A%22admission+control%22+OR+abs%3A%22admission+control%22+OR+ti%3Acheckpoint+OR+abs%3Acheckpoint+OR+ti%3A%22durable+execution%22+OR+abs%3A%22durable+execution%22+OR+ti%3A%22fault+recovery%22+OR+abs%3A%22fault+recovery%22+OR+ti%3Aidempotency+OR+abs%3Aidempotency+OR+ti%3Amulti-tenancy+OR+abs%3Amulti-tenancy+OR+ti%3A%22rate+limiting%22+OR+abs%3A%22rate+limiting%22+OR+ti%3A%22API+gateway%22+OR+abs%3A%22API+gateway%22+OR+ti%3A%22workload+routing%22+OR+abs%3A%22workload+routing%22%29&sortBy=submittedDate&sortOrder=descending&max_results=50",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "预印本",
+      "note": "关注 Kubernetes、容器和 Serverless 中可迁移到 Agent 的机制：环境预热、CPU/内存隔离、检查点、准入、限流与多租户路由。按自然周/月完整分页。",
+      "previous_urls": [
+        "https://export.arxiv.org/api/query?search_query=%28cat%3Acs.DC+OR+cat%3Acs.OS+OR+cat%3Acs.NI+OR+cat%3Acs.PF%29+AND+%28ti%3AKubernetes+OR+abs%3AKubernetes+OR+ti%3Acontainer+OR+abs%3A%22container+orchestration%22+OR+ti%3Aserverless+OR+abs%3Aserverless+OR+ti%3Amicroservices+OR+abs%3Amicroservices+OR+ti%3A%22cloud+native%22+OR+abs%3A%22cloud+native%22+OR+%28ti%3Acloud+AND+%28ti%3Ascheduling+OR+ti%3Aresource+OR+ti%3Aelasticity+OR+ti%3Aisolation%29%29%29&sortBy=submittedDate&sortOrder=descending&max_results=50"
+      ]
+    },
+    {
+      "id": "sosp-2026",
+      "name": "SOSP 2026 论文",
+      "venue": "SOSP",
+      "year": 2026,
+      "parser": "sosp",
+      "kind": "conference",
+      "url": "https://sigops.org/s/conferences/sosp/2026/accepted.html",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议录用论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "crossref_prefix": "10.1145/3830418.",
+      "crossref_title": "Proceedings of the ACM SIGOPS 32nd Symposium on Operating Systems Principles",
+      "enrich_abstracts": true,
+      "edition_url_template": "https://sigops.org/s/conferences/sosp/{year}/accepted.html",
+      "event_end": "2026-10-02"
+    },
+    {
+      "id": "tcc",
+      "name": "IEEE TCC 期刊公开元数据",
+      "kind": "journal",
+      "url": "https://api.crossref.org/journals/2168-7161/works",
+      "venue": "TCC",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "期刊论文",
+      "note": "每天先用公开元数据检查最新非未来卷期；没有新一期时不重复检索旧摘要。发现新一期后仅补充该期标题和公开摘要，缺失部分列入手动清单。公开索引可能滞后，无法核验时明确提示，不使用学校订阅权限。"
+    },
+    {
+      "id": "tpds",
+      "name": "IEEE TPDS 期刊公开元数据",
+      "kind": "journal",
+      "url": "https://api.crossref.org/journals/1045-9219/works",
+      "venue": "TPDS",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "期刊论文",
+      "note": "每天先用公开元数据检查最新非未来卷期；没有新一期时不重复检索旧摘要。发现新一期后仅补充该期标题和公开摘要，缺失部分列入手动清单。公开索引可能滞后，无法核验时明确提示，不使用学校订阅权限。"
+    },
+    {
+      "id": "osdi",
+      "name": "OSDI 2026 论文",
+      "venue": "OSDI",
+      "year": 2026,
+      "parser": "usenix",
+      "kind": "conference",
+      "url": "https://www.usenix.org/conference/osdi26/technical-sessions",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "enrich_abstracts": true,
+      "edition_url_template": "https://www.usenix.org/conference/osdi{yy}/technical-sessions",
+      "event_end": "2026-07-15"
+    },
+    {
+      "id": "sosp",
+      "name": "SOSP 2025 论文",
+      "venue": "SOSP",
+      "year": 2025,
+      "parser": "sosp",
+      "kind": "conference",
+      "url": "https://sigops.org/s/conferences/sosp/2025/accepted.html",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议录用论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "crossref_prefix": "10.1145/3731569.",
+      "crossref_title": "Proceedings of the ACM SIGOPS 31st Symposium on Operating Systems Principles",
+      "enrich_abstracts": true,
+      "edition_url_template": "https://sigops.org/s/conferences/sosp/{year}/accepted.html"
+    },
+    {
+      "id": "eurosys",
+      "name": "EuroSys 2026 论文",
+      "venue": "EuroSys",
+      "year": 2026,
+      "parser": "eurosys",
+      "kind": "conference",
+      "url": "https://2026.eurosys.org/papers.html",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议录用论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "crossref_prefix": "10.1145/3767295.",
+      "crossref_title": "Proceedings of the 21st European Conference on Computer Systems",
+      "enrich_abstracts": true,
+      "edition_url_template": "https://{year}.eurosys.org/papers.html",
+      "event_end": "2026-04-30"
+    },
+    {
+      "id": "mlsys",
+      "name": "MLSys 2026 论文",
+      "venue": "MLSys",
+      "year": 2026,
+      "parser": "mlsys",
+      "kind": "conference",
+      "url": "https://proceedings.mlsys.org/paper_files/paper/2026",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "enrich_abstracts": true,
+      "edition_url_template": "https://proceedings.mlsys.org/paper_files/paper/{year}",
+      "event_end": "2026-05-22"
+    },
+    {
+      "id": "socc",
+      "name": "SoCC 2026 论文",
+      "venue": "SoCC",
+      "year": 2026,
+      "parser": "socc",
+      "kind": "conference",
+      "url": "https://acmsocc.org/2026/socc26-program-papers.html",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议录用论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "enrich_abstracts": true,
+      "edition_url_template": "https://acmsocc.org/{year}/socc{yy}-program-papers.html",
+      "event_end": "2026-11-20"
+    },
+    {
+      "id": "nsdi",
+      "name": "NSDI 2026 论文",
+      "venue": "NSDI",
+      "year": 2026,
+      "parser": "usenix",
+      "kind": "conference",
+      "url": "https://www.usenix.org/conference/nsdi26/technical-sessions",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "enrich_abstracts": true,
+      "edition_url_template": "https://www.usenix.org/conference/nsdi{yy}/technical-sessions",
+      "event_end": "2026-05-06"
+    },
+    {
+      "id": "fast",
+      "name": "FAST 2026 论文",
+      "venue": "FAST",
+      "year": 2026,
+      "parser": "usenix",
+      "kind": "conference",
+      "url": "https://www.usenix.org/conference/fast26/technical-sessions",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "enrich_dates": false,
+      "enrich_abstracts": true,
+      "edition_url_template": "https://www.usenix.org/conference/fast{yy}/technical-sessions",
+      "event_end": "2026-02-26"
+    },
+    {
+      "id": "asplos-2026",
+      "name": "ASPLOS 2026 论文",
+      "kind": "conference",
+      "parser": "asplos",
+      "venue": "ASPLOS",
+      "year": 2026,
+      "event_end": "2026-03-26",
+      "url": "https://www.asplos-conference.org/asplos2026/program/",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "enrich_abstracts": true,
+      "enrich_dates": false,
+      "paper_exclusions": [
+        {
+          "id": "asplos-2026:paper:01d039ed540dfc428c15fb9d1f79193e1f6e0614145a0d1b39dac584260ccd16",
+          "title": "Wave: Offloading Resource Management to SmartNIC Cores",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736113"
+        },
+        {
+          "id": "asplos-2026:paper:438e9e8c9be1047ddb7310b7b64babb528dad2ec1c315cf7481e4edd6e19b5ca",
+          "title": "Fault Escaping: Improving Robustness of DPU Enhanced Platform with Mutual Assisted VM Recovery",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736124"
+        },
+        {
+          "id": "asplos-2026:paper:e3a93c3e3fa80167c272c9b6f37bd0d5e6c28b89dc11f052b909cf18fc3fd570",
+          "title": "Lambda-trim: Reducing Monetary and Performance Cost of Serverless Cold Starts with Cost-driven Application Debloating",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736129"
+        },
+        {
+          "id": "asplos-2026:paper:715637b810c2386448e5084bc7739839a1682f778dfa01ed16cde69b55d7d46f",
+          "title": "DejaVuzz: Disclosing Transient Execution Bugs with Dynamic Swappable Memory and Differential Information Flow Tracking assisted Processor Fuzzing",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736115"
+        },
+        {
+          "id": "asplos-2026:paper:8364c5720cfcc497ab4ab3bfb23889ab02a591bb7ca08f437792d7b7547fb5e6",
+          "title": "COGENT: Adaptable Compiler Toolchain for Tagging RISC-V Binaries",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736125"
+        },
+        {
+          "id": "asplos-2026:paper:7cb5a359f72bc181d3eb5da5223f336860e542c287e4b7f23196a29b93f1ad6e",
+          "title": "Leveraging Sparsity to Accelerate Automata Processing",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736126"
+        },
+        {
+          "id": "asplos-2026:paper:ca797912abbb9cbe4c6aa366b306020f68233599448a40236d64e92bfe64ab94",
+          "title": "TempGraph: An Efficient Chain-driven Temporal Graph Computing Framework on the GPU",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736116"
+        },
+        {
+          "id": "asplos-2026:paper:a3fe1ddff2bdeecbb71fe94ffb8977cd8721cdc4519fc7d9a46cc27b2aa29a66",
+          "title": "Syno: Structured Synthesis for Neural Operators",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736118"
+        },
+        {
+          "id": "asplos-2026:paper:5698efc666077397653e9dfcf56b309e7947aa3866fc6e2f9d6f853d5ee4dcab",
+          "title": "Voyager: Input-Adaptive Algebraic Transformations for High-Performance Graph Neural Networks",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736121"
+        },
+        {
+          "id": "asplos-2026:paper:ded0301fba9663757b60101858d01de15793a7f815215a7922070ac80610b53f",
+          "title": "SylQ-SV: Scaling Symbolic Execution of Hardware Designs with Query Caching",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736123"
+        },
+        {
+          "id": "asplos-2026:paper:308a2ef38b5a7a568755ba883c585f5e01eff6c11fe3eadb2a168fb974887028",
+          "title": "ASDR: Exploiting Adaptive Sampling and Data Reuse for CIM-based Instant Neural Rendering",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736117"
+        },
+        {
+          "id": "asplos-2026:paper:574a798287b3d516c9376c04d00ec386218366e010f972dd43eba4eddfe5d929",
+          "title": "Neuralink: Fast on-Device LLM Inference with Neuron Co-Activation Linking",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736114"
+        },
+        {
+          "id": "asplos-2026:paper:6ae9d55d5949bd167565f9eca88380a1a29040a807a434605a7f90b4806719c3",
+          "title": "PUSHtap: PIM-based In-Memory HTAP with Unified Data Storage Format",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736120"
+        },
+        {
+          "id": "asplos-2026:paper:1dbf254b415ad14675ba7b4afc4d785d2aee6056ef53f5e784e3278d88a11d96",
+          "title": "DeepContext: A Context-aware, Cross-platform, and Cross-framework Tool for Performance Profiling and Analysis of Deep Learning Workloads",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736127"
+        },
+        {
+          "id": "asplos-2026:paper:8e98c3738c22b9affea050027525ecfc17dfe7434480a3596c894f2a86af1802",
+          "title": "HybridTier: An Adaptive and Lightweight CXL-Memory Tiering System",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736119"
+        },
+        {
+          "id": "asplos-2026:paper:c42a38ba1afcac3d5e03a36694892e60240f60b7222fac46f020a407ad734fd2",
+          "title": "PowerMove: Optimizing Compilation for Neutral Atom Quantum Computers with Zoned Architecture",
+          "year": 2025,
+          "reason": "正式出版归属 ASPLOS 2025 第三卷",
+          "evidence": "https://api.crossref.org/works/10.1145/3676642.3736128"
+        }
+      ]
+    },
+    {
+      "id": "sigcomm-2026",
+      "name": "SIGCOMM 2026 论文",
+      "kind": "conference",
+      "parser": "sigcomm",
+      "venue": "SIGCOMM",
+      "year": 2026,
+      "event_end": "2026-08-21",
+      "url": "https://conferences.sigcomm.org/sigcomm/2026/program/papers/",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "enrich_abstracts": true,
+      "enrich_dates": false,
+      "paper_exclusions": [
+        {
+          "id": "sigcomm-2026:paper:b3946e7269a88caecc26e83fe987a76c04846b7e5e44ffb5432d837c145b218a",
+          "title": "Contiguous Zero-Copy for Encrypted Transport Protocols",
+          "year": 2025,
+          "reason": "CCR 期刊论文，发表于 2025-07-30，不属于 SIGCOMM 2026 主会议论文集",
+          "evidence": "https://api.crossref.org/works/10.1145/3787927.3787929"
+        },
+        {
+          "id": "sigcomm-2026:paper:64b9941ba3c583b41a8e253b41d69b72131ab84fd1f02a98bebfa2490f0af663",
+          "title": "When the Lights Go Out: Internet Resilience During the 2025 Iberian Power Outage",
+          "year": 2026,
+          "reason": "CCR 期刊论文，发表于 2026-03-30，不属于 SIGCOMM 2026 主会议论文集",
+          "evidence": "https://api.crossref.org/works/10.1145/3806097.3806099"
+        }
+      ]
+    },
+    {
+      "id": "atc-2026",
+      "name": "ATC 2026 论文",
+      "kind": "conference",
+      "parser": "atc",
+      "venue": "ATC",
+      "year": 2026,
+      "event_end": "2026-11-18",
+      "url": "https://atc.sigops.org/2026/schedule.html",
+      "previous_urls": ["https://sigops.org/s/conferences/atc/2026/accepted.html"],
+      "crossref_prefix": "10.1145/3828523.",
+      "crossref_title": "Proceedings of the 2026 ACM SIGOPS Annual Technical Conference",
+      "note": "已补齐并发布的会议届次归档后不再检索；每日监测已配置大会的当年新届次及尚未完成会议的论文目录。未结束会议留白；新目录采集一次，缺标题、摘要或目录依据交由手动补齐，已有AI评估继续复用。",
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "会议论文",
+      "enrich_abstracts": true,
+      "enrich_dates": true
+    },
+    {
+      "id": "tocs",
+      "name": "ACM TOCS 期刊公开元数据",
+      "kind": "journal",
+      "venue": "TOCS",
+      "url": "https://api.crossref.org/journals/0734-2071/works",
+      "note": "只检查最新非未来卷期。发现新一期后保留完整目录，按当前画像优先补查 Agent 运行、故障恢复和多租户治理相关摘要；其余论文继续核对。",
+      "prioritize_profile": true,
+      "category": "论文",
+      "priority": 4,
+      "topics": [
+        "系统论文"
+      ],
+      "stage": "期刊论文",
+      "enrich_abstracts": true,
+      "paper_exclusions": [
+        {
+          "id": "tocs:paper:2f4f2f8282b0f02bc68b75b4600b3c3397adf8e5ec5139eca86f517de8a330a7",
+          "title": "Introduction to the Special Section on ASPLOS 2024",
+          "year": 2026,
+          "reason": "按用户要求忽略：专栏导言，无独立摘要，不作为研究论文参与评估和排名。",
+          "evidence": "https://doi.org/10.1145/3815199"
+        }
+      ]
+    },
+    {
+      "id": "openai-news",
+      "name": "OpenAI 官方资讯",
+      "kind": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "note": "含研究、工程与公司公告；保留原始日期，是否上榜仍按个人画像评估，不因公司名自动加分。"
+    },
+    {
+      "id": "anthropic-model-news",
+      "name": "Anthropic 官方模型资讯",
+      "kind": "web",
+      "url": "https://www.anthropic.com/news/models",
+      "previous_urls": ["https://www.anthropic.com/news"],
+      "parser": "anthropic-models",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Claude",
+      "model_only": true,
+      "note": "从公开新闻目录读取标题、日期与摘要，筛选模型发布与能力动态。"
+    },
+    {
+      "id": "google-model-news",
+      "name": "Google AI 官方博客",
+      "kind": "rss",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Gemini / Gemma",
+      "model_only": true,
+      "note": "通过官方 AI RSS 跟踪模型和能力更新，覆盖该订阅公开的近期窗口。"
+    },
+    {
+      "id": "gemini-api-notes",
+      "name": "Gemini API 官方发布日志",
+      "kind": "web",
+      "url": "https://aistudio.google.com/docs/changelog",
+      "parser": "gemini-notes",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Gemini / Gemma",
+      "model_only": true
+    },
+    {
+      "id": "mistral-release-notes",
+      "name": "Mistral 官方发布日志",
+      "kind": "web",
+      "url": "https://docs.mistral.ai/resources/release-notes/",
+      "parser": "mistral-notes",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Mistral",
+      "model_only": true
+    },
+    {
+      "id": "seed-model-news",
+      "name": "字节跳动 Seed 官方动态",
+      "kind": "web",
+      "url": "https://seed.bytedance.com/zh/#latest-updates",
+      "parser": "seed-models",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Seed / 豆包",
+      "model_only": true,
+      "ecosystem": "国内生态",
+      "note": "跟踪 Seed 官网近期公告，日期采用文章正文。"
+    },
+    {
+      "id": "grok-release-notes",
+      "name": "xAI Grok 官方发布日志",
+      "kind": "web",
+      "url": "https://docs.x.ai/developers/release-notes",
+      "parser": "grok-notes",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Grok",
+      "model_only": true
+    },
+    {
+      "id": "kimi-models",
+      "name": "月之暗面官方模型仓库",
+      "kind": "web",
+      "url": "https://huggingface.co/api/models?author=moonshotai&sort=createdAt&direction=-1&limit=25&expand%5B%5D=createdAt&expand%5B%5D=pipeline_tag",
+      "parser": "model-repositories",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Kimi",
+      "model_only": true,
+      "ecosystem": "国内生态",
+      "note": "跟踪厂商公开的模型卡，使用仓库创建日。"
+    },
+    {
+      "id": "glm-models",
+      "name": "智谱官方模型仓库",
+      "kind": "web",
+      "url": "https://huggingface.co/api/models?author=zai-org&sort=createdAt&direction=-1&limit=25&expand%5B%5D=createdAt&expand%5B%5D=pipeline_tag",
+      "parser": "model-repositories",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "GLM",
+      "model_only": true,
+      "ecosystem": "国内生态",
+      "note": "跟踪厂商公开的模型卡，使用仓库创建日。"
+    },
+    {
+      "id": "minimax-models",
+      "name": "MiniMax 官方模型仓库",
+      "kind": "web",
+      "url": "https://huggingface.co/api/models?author=MiniMaxAI&sort=createdAt&direction=-1&limit=25&expand%5B%5D=createdAt&expand%5B%5D=pipeline_tag",
+      "parser": "model-repositories",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "MiniMax",
+      "model_only": true,
+      "ecosystem": "国内生态",
+      "note": "跟踪厂商公开的模型卡，使用仓库创建日。"
+    },
+    {
+      "id": "mistral-models",
+      "name": "Mistral 官方模型仓库",
+      "kind": "web",
+      "url": "https://huggingface.co/api/models?author=mistralai&sort=createdAt&direction=-1&limit=25&expand%5B%5D=createdAt&expand%5B%5D=pipeline_tag",
+      "parser": "model-repositories",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Mistral",
+      "model_only": true,
+      "note": "跟踪厂商公开的模型卡，使用仓库创建日。"
+    },
+    {
+      "id": "llama-models",
+      "name": "Meta 官方 Llama 模型仓库",
+      "kind": "web",
+      "url": "https://huggingface.co/api/models?author=meta-llama&sort=createdAt&direction=-1&limit=25&expand%5B%5D=createdAt&expand%5B%5D=pipeline_tag",
+      "parser": "model-repositories",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "model_family": "Llama",
+      "model_only": true,
+      "note": "跟踪厂商公开的模型卡，使用仓库创建日。"
+    },
+    {
+      "id": "openai-agents",
+      "name": "OpenAI Agents SDK 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/openai/openai-agents-python/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "OpenAI Agents SDK"
+    },
+    {
+      "id": "anthropic-engineering",
+      "name": "Anthropic 工程博客",
+      "kind": "web",
+      "url": "https://www.anthropic.com/engineering",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [],
+      "parser": "anthropic",
+      "note": "从工程目录读取标题、日期，并缓存官方文章摘要；不采集整个公司新闻流。"
+    },
+    {
+      "id": "deepseek-news",
+      "name": "DeepSeek 官方更新日志",
+      "kind": "web",
+      "url": "https://api-docs.deepseek.com/updates",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "parser": "deepseek",
+      "note": "按官方日期拆分模型/API 更新；同一天多个功能合为一条，保留原文更新说明。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "deepseek-deepep",
+      "name": "DeepSeek DeepEP 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/deepseek-ai/DeepEP/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "推理服务"
+      ],
+      "note": "只跟踪正式发布记录；目前订阅中的版本较旧，不把首次采到的旧版本当作新发布。",
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "DeepEP"
+    },
+    {
+      "id": "deepseek-deepgemm",
+      "name": "DeepSeek DeepGEMM 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/deepseek-ai/DeepGEMM/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "推理服务"
+      ],
+      "note": "发布流含开发快照，沿用预发布和维护记录筛选，不以提交日志代替重要技术进展。",
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "DeepGEMM"
+    },
+    {
+      "id": "qwen-blog",
+      "name": "阿里 Qwen 官方博客",
+      "kind": "web",
+      "url": "https://qwen.ai/blog",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "parser": "qwen",
+      "note": "使用官网公开文章接口，读取原始发布日期和描述；覆盖接口当前公开的窗口，不保证完整历史。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "qwen-agent",
+      "name": "阿里 Qwen-Agent 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/QwenLM/Qwen-Agent/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "note": "跟踪发布记录，当前订阅最新版本仍为历史版本；不会冒充近期更新。",
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "Qwen-Agent"
+    },
+    {
+      "id": "agentscope",
+      "name": "阿里 AgentScope 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/agentscope-ai/agentscope/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "AgentScope"
+    },
+    {
+      "id": "agentscope-runtime",
+      "name": "阿里 AgentScope Runtime 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/agentscope-ai/agentscope-runtime/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "AgentScope Runtime"
+    },
+    {
+      "id": "aliyun-pai",
+      "name": "阿里云 PAI 功能发布记录",
+      "kind": "web",
+      "url": "https://help.aliyun.com/zh/pai/product-overview/feature-release-notes",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [],
+      "parser": "aliyun-pai",
+      "note": "从当前官方发布表逐条提取功能、说明和发布日期；不使用页面修改时间冒充各功能发布时间。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "mindie-llm",
+      "name": "华为昇腾 MindIE-LLM 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/Ascend/MindIE-LLM/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "note": "昇腾官方公开仓库的版本线索；部分发布说明较短，不声称已覆盖华为云 ModelArts/CCE 的全部更新。",
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "MindIE-LLM"
+    },
+    {
+      "id": "vllm-ascend",
+      "name": "华为昇腾 vLLM-Ascend 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/vllm-project/vllm-ascend/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "vLLM-Ascend"
+    },
+    {
+      "id": "veadk",
+      "name": "火山引擎 VeADK 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/volcengine/veadk-python/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "VeADK"
+    },
+    {
+      "id": "fastdeploy",
+      "name": "百度 FastDeploy 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/PaddlePaddle/FastDeploy/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "推理服务"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "FastDeploy"
+    },
+    {
+      "id": "ernie",
+      "name": "百度 ERNIE 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/PaddlePaddle/ERNIE/releases.atom",
+      "category": "版本",
+      "priority": 2,
+      "topics": [],
+      "note": "仅公开发布记录；模型能力公告不等同于与 Kubernetes 研究直接相关。",
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "ERNIE"
+    },
+    {
+      "id": "google-cloud",
+      "name": "Google Cloud 官方博客",
+      "kind": "rss",
+      "url": "https://cloudblog.withgoogle.com/rss/",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "note": "官方全站 RSS，含 GKE、AI 基础设施和 Agent 技术文章，也含其他产品；按内容匹配研究主题。"
+    },
+    {
+      "id": "google-adk",
+      "name": "Google ADK 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/google/adk-python/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "Google ADK"
+    },
+    {
+      "id": "azure-blog",
+      "name": "Microsoft Azure 官方博客",
+      "kind": "rss",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "note": "官方订阅包含 Agent、推理平台与其他云产品内容，是否上榜仍按研究画像判断。"
+    },
+    {
+      "id": "aws-ml",
+      "name": "AWS 机器学习与 AI 博客",
+      "kind": "rss",
+      "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+      "category": "厂商",
+      "priority": 2,
+      "topics": [],
+      "note": "覆盖 AgentCore、推理与训练等官方文章；不把营销或应用案例自动视为系统研究进展。"
+    },
+    {
+      "id": "aws-agentcore",
+      "name": "AWS Bedrock AgentCore SDK 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/aws/bedrock-agentcore-sdk-python/releases.atom",
+      "category": "版本",
+      "priority": 3,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "AWS AgentCore"
+    },
+    {
+      "id": "deepseek-flashmla",
+      "name": "DeepSeek FlashMLA 项目入口",
+      "kind": "watch",
+      "url": "https://github.com/deepseek-ai/FlashMLA",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [
+        "推理服务"
+      ],
+      "note": "已验证 releases.atom 当前为空；保留项目入口，不将空发布流声称为已采集的技术资讯。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "deepseek-3fs",
+      "name": "DeepSeek 3FS 项目入口",
+      "kind": "watch",
+      "url": "https://github.com/deepseek-ai/3FS",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "note": "已验证 releases.atom 当前为空；保留人工观察入口，不抓取日常 commits 充当新发布。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "huawei-modelarts",
+      "name": "华为云 ModelArts 产品入口",
+      "kind": "watch",
+      "url": "https://www.huaweicloud.com/product/modelarts.html",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "note": "帮助中心更新页本次返回 Security Verification，未绕过验证；华为昇腾方向由 MindIE-LLM 和 vLLM-Ascend 自动覆盖。",
+      "ecosystem": "国内生态"
+    },
+    {
+      "id": "cloudflare-blog",
+      "name": "Cloudflare 工程博客",
+      "kind": "rss",
+      "url": "https://blog.cloudflare.com/rss/",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [],
+      "note": "覆盖多租户沙箱隔离、冷启动、Durable Objects 有状态执行与远程 MCP 网关实践；按画像评分筛选。"
+    },
+    {
+      "id": "flyio-blog",
+      "name": "Fly.io 工程博客",
+      "kind": "rss",
+      "url": "https://fly.io/blog/feed.xml",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [],
+      "note": "覆盖 Firecracker 微虚拟机、容器快照唤醒、状态迁移与多租户隔离实践；按画像评分筛选。"
+    },
+    {
+      "id": "modal-blog",
+      "name": "Modal 工程博客",
+      "kind": "rss",
+      "url": "https://modal.com/blog/atom.xml",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [],
+      "note": "覆盖 Serverless 容器运行时、极速冷启动、预热池与 Agent 沙箱基础设施实践。"
+    },
+    {
+      "id": "aws-containers",
+      "name": "AWS Containers 博客",
+      "kind": "rss",
+      "url": "https://aws.amazon.com/blogs/containers/feed/",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "note": "聚焦 EKS、容器运行时、多租户隔离与弹性调度实践，补充偏底层的容器基础设施视角。"
+    },
+    {
+      "id": "temporal-blog",
+      "name": "Temporal 官方博客",
+      "kind": "rss",
+      "url": "https://temporal.io/blog/feed.xml",
+      "category": "厂商",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "note": "聚焦 Durable Execution、长任务持久化、检查点恢复与幂等重试机制。"
+    },
+    {
+      "id": "mcp-blog",
+      "name": "MCP 官方博客",
+      "kind": "rss",
+      "url": "https://blog.modelcontextprotocol.io/index.xml",
+      "category": "社区",
+      "priority": 5,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "note": "Model Context Protocol 官方博客，追踪协议演进、授权治理、有状态连接与生态落地。"
+    },
+    {
+      "id": "lwn-kernel",
+      "name": "LWN 内核与系统动态",
+      "kind": "rss",
+      "url": "https://lwn.net/headlines/rss",
+      "category": "社区",
+      "priority": 3,
+      "topics": [],
+      "note": "追踪 Linux 内核 cgroups、命名空间、CRIU 检查点、sched_ext 调度与资源隔离底层机制。"
+    },
+    {
+      "id": "simon-willison",
+      "name": "Simon Willison 技术观察",
+      "kind": "rss",
+      "url": "https://simonwillison.net/atom/everything/",
+      "category": "社区",
+      "priority": 3,
+      "topics": [],
+      "note": "高频追踪 Agent 沙箱安全边界、MCP 权限模型与一线工程实践；按个人画像评分筛选。"
+    },
+    {
+      "id": "meituan-tech",
+      "name": "美团技术团队",
+      "kind": "rss",
+      "url": "https://tech.meituan.com/feed/",
+      "category": "厂商",
+      "priority": 3,
+      "topics": [],
+      "ecosystem": "国内生态",
+      "note": "国内大规模生产系统与 Agent 基础设施落地实践复盘。"
+    },
+    {
+      "id": "agent-sandbox",
+      "name": "K8s Agent Sandbox 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kubernetes-sigs/agent-sandbox/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "agent-sandbox"
+    },
+    {
+      "id": "opensandbox",
+      "name": "阿里 OpenSandbox 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/alibaba/OpenSandbox/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "ecosystem": "国内生态",
+      "project": "OpenSandbox"
+    },
+    {
+      "id": "e2b",
+      "name": "E2B 沙箱版本发布",
+      "kind": "rss",
+      "url": "https://github.com/e2b-dev/e2b/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "E2B"
+    },
+    {
+      "id": "firecracker",
+      "name": "Firecracker 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/firecracker-microvm/firecracker/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "Kubernetes 上游"
+      ],
+      "stage": "版本发布",
+      "project": "Firecracker"
+    },
+    {
+      "id": "kata-containers",
+      "name": "Kata Containers 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/kata-containers/kata-containers/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "Kubernetes 上游"
+      ],
+      "stage": "版本发布",
+      "project": "Kata Containers"
+    },
+    {
+      "id": "restate",
+      "name": "Restate 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/restatedev/restate/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "Restate"
+    },
+    {
+      "id": "agentgateway",
+      "name": "AgentGateway 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/agentgateway/agentgateway/releases.atom",
+      "category": "版本",
+      "priority": 5,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "AgentGateway"
+    },
+    {
+      "id": "envoy-ai-gateway",
+      "name": "Envoy AI Gateway 版本发布",
+      "kind": "rss",
+      "url": "https://github.com/envoyproxy/ai-gateway/releases.atom",
+      "category": "版本",
+      "priority": 4,
+      "topics": [
+        "AI Agent 系统"
+      ],
+      "stage": "版本发布",
+      "project": "Envoy AI Gateway"
+    }
+  ],
+  "paper_library": true,
+  "cloud_conferences_enabled": true,
+  "events_enabled": true,
+  "demands_enabled": true
+}

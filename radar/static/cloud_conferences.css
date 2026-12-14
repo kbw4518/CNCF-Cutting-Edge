@@ -1,0 +1,139 @@
+.page-cloud_conferences {
+  --conf-accent: var(--accent, #475a70);
+  --conf-date: var(--ink, #22211f);
+  --conf-rail: var(--line-strong, #d6d2c9);
+  --conf-past: var(--muted, #7a7770);
+  --conf-live: #8f5b22;
+}
+.page-cloud_conferences .intro h1 { max-width: 25ch; }
+.page-cloud_conferences .page-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.conf-back { color: var(--conf-accent); font-size: 13px; }
+.conf-event-description { max-width: 82ch; color: var(--muted); }
+.conf-tabs { display: flex; gap: 25px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.conf-tabs a { padding: 8px 0 11px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; }
+.conf-tabs a[aria-current] { border-color: var(--conf-accent); color: var(--conf-accent); }
+.conf-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 12px; }
+.conf-filters label { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
+.conf-filters select { width: 100%; max-width: 200px; }
+.conf-query { flex: 1 1 190px; }
+.conf-query input { width: 100%; }
+.conf-yearline {
+  display: flex; align-items: end; justify-content: space-between; gap: 10px;
+  margin: 28px 0 10px; border-bottom: 1px solid var(--conf-rail); padding: 0 0 8px;
+}
+.conf-yearline div { display: flex; align-items: baseline; gap: 15px; color: var(--muted); }
+.conf-yearline strong { color: var(--conf-date); font: 650 44px/1.1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.conf-yearline a { font-size: 13px; white-space: nowrap; }
+.conf-month { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 16px; }
+.conf-month > h2 { padding: 21px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.conf-month > h2 span { font: 650 29px/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; color: var(--conf-date); }
+.conf-timeline { list-style: none; margin: 0; padding: 10px 0 12px 20px; border-left: 1px solid var(--conf-rail); }
+.conf-node { position: relative; padding-bottom: 8px; scroll-margin-top: 60px; }
+.conf-node::before {
+  content: ""; position: absolute; width: 9px; height: 9px; border: 2px solid var(--conf-accent);
+  border-radius: 50%; background: var(--bg); inset: 25px auto auto -25px;
+}
+.conf-node.past::before { border-color: var(--muted); }
+.conf-node.ongoing::before { background: var(--conf-live); border-color: var(--conf-live); }
+.conf-entry {
+  color: var(--ink); display: grid; grid-template-columns: 76px minmax(0, 1fr) 20px;
+  gap: 16px; align-items: center; padding: 14px 15px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
+}
+.conf-entry:hover, .conf-node:target .conf-entry { border-color: var(--active-border); background: var(--active); color: var(--ink); }
+.conf-entry-date { display: grid; align-self: stretch; align-content: center; justify-items: center; border-right: 1px solid var(--line); padding-right: 11px; }
+.conf-entry-date time { color: var(--conf-date); font: 650 27px/1.2 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.conf-entry-date span, .conf-entry-main p { color: var(--muted); font-size: 12px; }
+.conf-entry-main h3 { margin: 2px 0 3px; font-size: 17px; }
+.conf-entry-meta { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.conf-state { font-weight: 650; font-size: 12px; color: var(--conf-accent); white-space: nowrap; }
+.conf-state.past { color: var(--conf-past); }
+.conf-state.ongoing { color: var(--conf-live); }
+.conf-chevron { color: var(--conf-accent); }
+.conf-subprogrammes { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.conf-subprogrammes > div { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 10px 5px 26px; }
+.conf-overview { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.conf-stat { display: grid; min-width: 68px; gap: 3px; color: var(--muted); font-size: 12px; }
+.conf-stat strong { color: var(--conf-date); font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.conf-overview-links { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-inline-start: auto; }
+.conf-coverage { margin: 0 0 15px; color: var(--muted); }
+.conf-coverage ul { margin: 0 0 8px; }
+.conf-guide-info { color: var(--muted); margin-bottom: 12px; }
+.conf-guide-topic { margin: 20px 0 24px; }
+.conf-guide-topic header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding: 0 0 9px; border-bottom: 1px solid var(--conf-rail); }
+.conf-guide-topic h2 { font-size: 17px; }
+.conf-guide-topic header a, .conf-guide-side a { font-size: 13px; }
+.conf-guide-topic ul, .conf-guide-side ul { list-style: none; padding: 0; margin: 0; }
+.conf-guide-topic li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.conf-guide-title { color: var(--ink); font-size: 15px; font-weight: 650; }
+.conf-guide-title:hover { color: var(--conf-accent); text-decoration: underline; }
+.conf-guide-topic li p { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.conf-guide-topic li .conf-resource-icons { padding-top: 4px; }
+.conf-guide-side ul { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 0 4px 27px; }
+.conf-guide-side a[aria-current] { font-weight: 650; text-decoration: underline; }
+.conf-guide-side small { color: var(--muted); }
+.conf-result, .conf-muted, .conf-meta, .conf-tracks { color: var(--muted); font-size: 13px; }
+.conf-result { margin: 16px 0 8px; }
+.conf-agenda { border-top: 1px solid var(--conf-rail); }
+.conf-talk { border-bottom: 1px solid var(--line); scroll-margin-top: 60px; }
+.conf-talk > summary { display: grid; grid-template-columns: 61px minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 13px; padding-block: 12px; }
+.conf-talk > summary:hover, .conf-talk[open] > summary { background: var(--hover); }
+.conf-talk > summary > span > strong { font-size: 15px; display: block; line-height: 1.4; }
+.conf-talk > summary small { display: block; color: var(--muted); }
+.conf-talk > summary time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.conf-talk > summary time strong { display: block; font-size: 14px; color: var(--ink); }
+.conf-resource-icons { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px 6px; color: var(--conf-accent); }
+.conf-resource-icons svg { width: 15px; height: 15px; }
+.conf-talk-body {
+  margin: 4px 12px 12px 24px;
+  padding: 12px 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.conf-ranking details[open] > .conf-talk-body {
+  margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0;
+}
+.conf-talk-body h4 { font-size: 13px; margin-top: 10px; }
+.conf-people { font-size: 13px; }
+.conf-abstract { max-width: 86ch; }
+.conf-links { list-style: none; padding: 0; margin: 5px 0 0; display: flex; flex-wrap: wrap; gap: 5px 10px; }
+.conf-links li { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: baseline; border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 7px; }
+.conf-links small, .conf-source { color: var(--muted); font-size: 12px; }
+.conf-links svg { width: 14px; height: 14px; }
+.conf-ranking { padding: 0; list-style: none; margin: 0; border-top: 1px solid var(--conf-rail); }
+.conf-rank { display: grid; grid-template-columns: 34px minmax(0, 1fr) 62px; gap: 10px; border-bottom: 1px solid var(--line); padding: 15px 4px; }
+.conf-rank h3 { margin: 2px 0 5px; }
+.conf-rank h3 a { color: var(--ink); }
+.conf-rank h3 a:hover { color: var(--conf-accent); }
+.conf-rank-number { color: var(--muted); font-size: 13px; padding-top: 4px; }
+.conf-rank-main p { margin: 5px 0; }
+.conf-score { text-align: end; color: var(--conf-accent); }
+.conf-score strong { display: block; font-size: 22px; line-height: 1.3; }
+.conf-score small { display: block; color: var(--muted); }
+.conf-pagination { display: flex; justify-content: center; gap: 10px; align-items: center; padding-top: 16px; }
+.conf-empty, .conf-notice { padding: 13px 0; color: var(--muted); }
+.conf-notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-subtle); margin-block: 8px; }
+.conf-notice a { margin-left: 8px; }
+@media (max-width: 650px) {
+  .page-cloud_conferences .intro { display: grid; gap: 12px; }
+  .page-cloud_conferences .intro .collect-form { text-align: start; }
+  .conf-tabs { gap: 16px; }
+  .conf-yearline strong { font-size: 36px; }
+  .conf-month { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .conf-month > h2 { padding: 13px 0 1px; }
+  .conf-month > h2 span { font-size: 22px; }
+  .conf-timeline { margin-left: 7px; padding-left: 12px; }
+  .conf-node::before { left: -17px; }
+  .conf-entry { grid-template-columns: 46px minmax(0, 1fr) 12px; gap: 8px; padding: 10px 8px; }
+  .conf-entry-date { padding-right: 4px; }
+  .conf-entry-date time { font-size: 22px; }
+  .conf-entry-date span { font-size: 10px; }
+  .conf-entry-main h3 { font-size: 15px; }
+  .conf-chevron svg { width: 12px; }
+  .conf-overview-links { flex-basis: 100%; margin: 0; }
+  .conf-talk > summary { grid-template-columns: 41px minmax(0, 1fr) 20px; gap: 7px; }
+  .conf-rank { grid-template-columns: 22px minmax(0, 1fr) 47px; gap: 7px; }
+}

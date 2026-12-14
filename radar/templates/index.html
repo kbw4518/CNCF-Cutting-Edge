@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ direction or topic or '按需查看' }}{% endblock %}
+{% block subtitle %}{% if edition %}{{ edition.label }}{% endif %}{% endblock %}
+{% block content %}
+{% set edition_args = {'edition': edition.key} if edition else {} %}
+{% set has_active_filter = query or unread or kind or source_id or ecosystem or topic or paper_state %}
+<div class="browse-heading">
+  <nav class="range-tabs source-tabs" aria-label="资讯范围">
+    <a {% if scope == 'mine' %}class="active" aria-current="page"{% endif %} href="{{ browse_url(view='all', scope='mine', direction='', topic='', saved='', type='') }}">我的方向</a>
+    <a {% if scope == 'all' and not saved %}class="active" aria-current="page"{% endif %} href="{{ browse_url(view='all', scope='all', direction='', topic='', saved='', type='') }}">全部资讯</a>
+    <a {% if saved %}class="active" aria-current="page"{% endif %} href="{{ browse_url(view='all', scope='all', direction='', topic='', saved=1, type='', days=0) }}">收藏</a>
+  </nav>
+  {% if scope == 'mine' %}
+    {% if selected_directions %}
+    <nav class="range-tabs browse-directions" aria-label="研究方向">
+      <a {% if not direction %}class="active" aria-current="true"{% endif %} href="{{ browse_url(view='all', scope='mine', direction='') }}">全部方向</a>
+      {% for name in selected_directions %}<a {% if direction == name %}class="active" aria-current="true"{% endif %} href="{{ browse_url(view='all', scope='mine', direction=name) }}">{{ name }}</a>{% endfor %}
+    </nav>
+    {% else %}<p class="scope-note"><a href="{{ url_for('personalization') }}">设置优先方向</a></p>{% endif %}
+  {% endif %}
+</div>
+  <section class="feed" aria-label="资讯列表">
+    <form class="filters" method="get">
+      <input type="hidden" name="view" value="all">
+      {% if board %}<input type="hidden" name="board" value="{{ board }}">{% endif %}
+      {% if direction %}<input type="hidden" name="direction" value="{{ direction }}">{% endif %}
+      {% if edition %}<input type="hidden" name="edition" value="{{ edition.key }}">{% endif %}
+      <div class="filter-search-row">
+        <label class="search">{{ icon('search') }}<input name="q" value="{{ query }}" placeholder="搜索标题、项目或技术方向" aria-label="搜索资讯"></label>
+        <label class="saved-filter"><input type="checkbox" name="unread" value="1" data-auto-submit="1" {{ 'checked' if unread }}>仅未读</label>
+        <button class="primary" type="submit">筛选</button>
+        {% if has_active_filter %}<a class="subtle" href="{{ url_for('index', view='all', scope=scope, direction=direction or None, saved=1 if saved else None) }}">重置</a>{% endif %}
+      </div>
+      <div class="filter-fields">
+        <select name="days" aria-label="时间范围" data-auto-submit="1">{% for value,label in ([(days,edition.label)] if edition else [(1,'今天'),(7,'近 7 天'),(30,'近 30 天'),(0,'全部时间')]) %}<option value="{{ value }}" {{ 'selected' if days == value }}>{{ label }}</option>{% endfor %}</select>
+        <select name="type" aria-label="内容类型" data-auto-submit="1"><option value="">全部类型</option>{% for value,label in content_types.items() %}<option value="{{ value }}" {{ 'selected' if kind == value }}>{{ label }}</option>{% endfor %}</select>
+        <input type="hidden" name="scope" value="{{ scope }}"><select name="source" aria-label="信息来源" data-auto-submit="1"><option value="">全部来源</option>{% for s in health if s.kind != 'watch' %}<option value="{{ s.id }}" {{ 'selected' if source_id == s.id }}>{{ s.name }}</option>{% endfor %}</select>
+        <select name="ecosystem" aria-label="生态范围" data-auto-submit="1"><option value="">全部生态</option><option value="国内生态" {{ 'selected' if ecosystem }}>国内生态</option></select>
+        <select name="sort" aria-label="排序方式" data-auto-submit="1"><option value="relevance" {{ 'selected' if order == 'relevance' }}>研究相关优先</option><option value="latest" {{ 'selected' if order == 'latest' }}>最新优先</option></select>
+      </div>
+      {% if saved %}<input type="hidden" name="saved" value="1">{% endif %}
+      <details class="advanced-filters" {{ 'open' if paper_state or kind == 'paper' or topic }}><summary>高级筛选</summary><div class="advanced-fields">
+        <label>资讯分类 <select name="topic" aria-label="资讯分类" data-auto-submit="1"><option value="">全部分类</option>{% for name in topics %}<option {{ 'selected' if topic == name }}>{{ name }}</option>{% endfor %}</select></label>
+        <label>论文时间口径 <select name="paper_scope" aria-label="论文时间口径" data-auto-submit="1">{% for value,label in paper_scopes.items() %}<option value="{{ value }}" {{ 'selected' if paper_scope == value }}>{{ label }}</option>{% endfor %}</select></label>
+        <label>论文资料状态 <select name="paper_state" aria-label="论文资料状态" data-auto-submit="1">{% for value,label in [('', '全部状态'),('missing','待补摘要'),('undated','待核验公开日期'),('uncertain','AI 待核验')] %}<option value="{{ value }}" {{ 'selected' if paper_state == value }}>{{ label }}</option>{% endfor %}</select></label>
+      </div></details>
+    </form>
+    {% if scope == 'focus' %}<p class="scope-note">已收起 {{ available - focus_count }} 条版本、社区记录或个人相关度较低的内容（含 AI 建议略过）。<a href="{{ browse_url(scope='all', paper_scope=paper_scope) }}">查看全部</a></p>{% endif %}
+    <div class="list-heading"><span>筛选结果 · {{ count }} 条</span></div>
+    <div class="feed-list">
+    {% for item in items %}
+    <article class="card {{ 'is-read' if item.read }}">
+      <div class="card-meta"><span class="category">{{ item.category }}</span><span>{{ item.source }}</span>{% if item.author %}<span title="原文作者">{{ item.author[:45] }}</span>{% endif %}<span class="stage">{{ item.stage }}</span></div>
+      <div class="card-head-row">
+        <h2><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.ai.title if item.ai and item.ai.confidence != 'low' else item.title }}</a></h2>
+        {% if item.ai and item.ai.confidence != 'low' %}{% set score_tier = 'score-high' if item.ai.score >= 85 else 'score-mid' if item.ai.score >= 70 else 'score-low' %}<strong class="hub-score {{ score_tier }}" aria-label="研究相关度 {{ item.ai.score }} 分">{{ item.ai.score }}</strong>{% endif %}
+      </div>
+      {% include '_paper_note.html' %}
+      {% if item.ai and item.ai.confidence != 'low' %}<p class="ai-preview">{{ item.ai.summary }}</p>{% endif %}
+      <details class="entry-details"><summary>原题、摘要与评估</summary><p>{{ item.title }}</p>{% include '_ai_note.html' %}<p class="excerpt">{{ item.summary if item.summary else '来源未提供摘要，可前往原文查看详情。' }}</p></details>
+      <div class="tags">{% if '国内生态' in item.ecosystems %}<span class="domestic-tag">国内生态</span>{% endif %}{% for tag in item.topics[:3] %}<span>{{ tag }}</span>{% endfor %}{% if item.sources|length > 1 %}<span class="merged" title="{{ item.sources|join('、') }}">已合并 {{ item.sources|length }} 个来源</span>{% endif %}</div>
+      <div class="card-footer"><div><span>{{ item.date_label }} {{ item.date|localtime }}</span><small>首次发现 {{ item.first_seen|localtime }}</small></div><div class="actions">{% for action,label,value in [('read','已读' if item.read else '标为已读',0 if item.read else 1),('save','★ 已收藏' if item.important else '☆ 收藏',0 if item.important else 1)] %}<form method="post" action="{{ url_for('entry') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_url" value="{{ item.feed_url }}"><input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="value" value="{{ value }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="text-button {{ 'selected' if action == 'save' and item.important }}" data-kbd-action="{{ action }}">{{ label }}</button></form>{% endfor %}</div></div>
+    </article>
+    {% else %}
+    <div class="empty"><h2>{{ '没有匹配的资讯' if total else '尚无已收录资讯' }}</h2>{% if total %}<a href="{{ url_for('index', view='all', scope='all', days=30) }}">查看近 30 天资讯</a>{% else %}<a href="{{ url_for('sources') }}">查看采集状态</a>{% endif %}</div>
+    {% endfor %}
+    </div>
+    {% if count > size %}<nav class="pagination" aria-label="分页">{% if page > 1 %}<a href="{{ page_url(page-1) }}">上一页</a>{% endif %}<span>{{ page }} / {{ (count + size - 1) // size }}</span>{% if page * size < count %}<a href="{{ page_url(page+1) }}">下一页</a>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

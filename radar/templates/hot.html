@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}研究热榜{% endblock %}
+{% block subtitle %}{{ edition.label if edition else period_start.strftime('%Y-%m-%d') ~ ' 至 ' ~ period_end.strftime('%Y-%m-%d') }}{% endblock %}
+{% block operational_notices %}
+<div class="notice" id="activity-status" role="status" aria-live="polite" data-hide-idle="1" {{ 'hidden' if not running and not ai_status.running }}>{{ activity.message }}</div>
+{% endblock %}
+{% block content %}
+{% set edition_args = {'edition': edition.key} if edition else {} %}
+<section class="hot-controls" aria-label="热榜控制栏">
+  <div class="hot-controls-main">
+    <div class="hot-range-controls">
+      <nav class="board-navigation range-tabs" aria-label="切换榜单">{% for tab in board_tabs %}<a href="{{ browse_url(board=tab.id) }}" {% if tab.id == active_board %}class="active" aria-current="page"{% endif %}>{{ tab.title }}</a>{% endfor %}</nav>
+      <span class="hot-divider" aria-hidden="true"></span>
+      <nav class="range-tabs" aria-label="时间范围">{% for value,label in ([(1,'日榜'),(7,'周榜'),(30,'月榜')] if edition else [(7,'周榜'),(30,'月榜')]) %}<a class="{{ 'active' if days == value }}" href="{{ browse_url(days=value) }}" {% if days == value %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+      <nav class="range-tabs ecosystem-tabs" aria-label="生态范围"><a class="{{ 'active' if not ecosystem }}" href="{{ browse_url(ecosystem='') }}" {% if not ecosystem %}aria-current="true"{% endif %}>全部生态</a><a class="{{ 'active' if ecosystem }}" href="{{ browse_url(ecosystem='国内生态') }}" {% if ecosystem %}aria-current="true"{% endif %}>国内生态</a></nav>
+    </div>
+    <div class="hot-toolbar-actions">
+      {% if active_board != 'models' %}<button type="button" class="toggle-pill" data-hide-read-toggle="hot-list-scope" aria-pressed="false">隐藏已读</button>{% endif %}
+      <a class="export-ranking download-link" href="{{ url_for('digest', days=days, ecosystem=ecosystem, paper_scope=paper_scope, **edition_args) }}">导出榜单</a>
+      {% if active_board != 'models' %}
+      <form class="ranking-update" method="post" action="{{ url_for('personalize_run') }}">
+        <input type="hidden" name="board" value="{{ active_board }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="ecosystem" value="{{ ecosystem }}"><input type="hidden" name="paper_scope" value="{{ paper_scope }}"><input type="hidden" name="return_to" value="ranking">
+        {% if edition %}<input type="hidden" name="edition" value="{{ edition.key }}">{% endif %}
+        <button class="primary" {{ 'disabled' if (edition_data and edition_data.state == 'published') or ai_status.running or not ai_status.enabled or (not ai_status.key_ready and not ai_status.local) or not coverage.pending or (not ai_status.budget_unlimited and ai_status.charged >= ai_status.daily_tokens) }}>{{ '已归档' if edition_data and edition_data.state == 'published' else '正在评估…' if ai_status.running else '更新 AI 排名' }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hot-controls-meta">
+    <div class="hot-range-controls">
+      {% if edition %}
+      <form method="get" class="edition-selector"><input type="hidden" name="board" value="{{ active_board }}"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="ecosystem" value="{{ ecosystem }}"><input type="hidden" name="paper_scope" value="{{ paper_scope }}"><label for="ranking-edition">{{ '日期' if days == 1 else '期次' }}</label><select id="ranking-edition" name="edition" data-auto-submit="1">{% for option in edition_options %}<option value="{{ option.key }}" {{ 'selected' if option.key == edition.key }}>{{ option.label }}{{ ' · 本期' if not option.closed }}</option>{% endfor %}</select></form>
+      {% set data = model_data if active_board == 'models' else edition_data %}
+      <span class="edition-state {{ data.state }}">{{ {'published':'已归档', 'waiting':'待来源检查' if active_board == 'models' else '待完成评估', 'preview':'本期预览'}[data.state] }}{% if data.state == 'published' %} · {{ data.created|localtime }}{% endif %}</span>
+      {% endif %}
+    </div>
+    <div class="hot-range-controls">
+      {% if active_board != 'models' %}
+      <span class="ranking-status"><i aria-hidden="true"></i>已评估 {{ coverage.evaluated }} 条{% if coverage.pending %}<span class="pending-count"> · 待评估 {{ coverage.pending }} 条</span>{% endif %}</span>
+      {% if not ai_status.enabled %}<a href="{{ url_for('personalization') }}">配置模型，开启个性化排名</a>
+      {% elif not ai_status.key_ready and not ai_status.local %}<a href="{{ url_for('personalization') }}">请配置模型密钥</a>
+      {% elif coverage.pending and (not ai_status.budget_unlimited and ai_status.charged >= ai_status.daily_tokens) %}<a href="{{ url_for('personalization') }}">今日预算已用完 · 查看设置</a>
+      {% endif %}
+      {% endif %}
+      <button type="button" class="text-button" popovertarget="ranking-info-panel">{{ icon('info') }}规则与来源{% if failed_count %}<span class="status-dot" aria-label="有来源采集失败"></span>{% endif %}</button>
+    </div>
+  </div>
+</section>
+
+{% if active_board != 'models' %}
+{% if not paper_library_enabled %}
+<details class="hot-scope-settings"><summary>论文时间口径：{{ paper_scopes[paper_scope] }}</summary>
+  <nav class="range-tabs" aria-label="论文时间口径">{% for value,label in paper_scopes.items() %}<a class="{{ 'active' if paper_scope == value }}" href="{{ browse_url(paper_scope=value) }}">{{ label }}</a>{% endfor %}</nav>
+  <p class="scope-note">首次公开与正式出版使用已核验的日期；近期收录可补读旧论文，不代表本周或本月的新成果。技术动态按原始时间筛选。</p>
+  <p class="scope-note">待补摘要 {{ paper_backlog.missing }} 篇 · 待核验日期 {{ paper_backlog.undated }} 篇</p>
+</details>
+{% endif %}
+{% set overview_ai = ai_status.last_by_scope.overview if ai_status.last_by_scope is defined else ai_status.last %}
+{% if ai_status.key_error %}<div class="notice warning" role="alert">{{ ai_status.key_error }} <a href="{{ url_for('personalization') }}">检查模型设置</a></div>
+{% elif overview_ai.get('status') == 'error' and not ai_status.running %}<div class="notice warning ranking-error" role="alert"><span>{{ overview_ai.message }}</span><a href="{{ url_for('personalization') }}">检查模型设置</a><form method="post" action="{{ url_for('personalize_run') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="days" value="{{ days }}"><input type="hidden" name="ecosystem" value="{{ ecosystem }}"><input type="hidden" name="paper_scope" value="{{ paper_scope }}"><input type="hidden" name="return_to" value="ranking"><input type="hidden" name="retry_failed" value="1">{% if edition %}<input type="hidden" name="edition" value="{{ edition.key }}">{% endif %}<button class="text-button" {{ 'disabled' if (not ai_status.budget_unlimited and ai_status.charged >= ai_status.daily_tokens) }}>重试失败条目</button></form></div>{% endif %}
+{% endif %}
+
+<div id="hot-list-scope" class="ranking-columns">
+  {% for board in boards if board.id == active_board %}
+  <section class="hot-board" id="{{ board.id }}" data-board="{{ board.id }}" aria-labelledby="{{ board.id }}-title">
+    <div class="hot-board-subheading">
+      <span><strong id="{{ board.id }}-title">{{ board.title }}</strong> · {{ board.ranking|length ~ ' 条精选' if board.ranking else '待更新' }} · {{ '按归档时的研究画像排序' if edition_data and edition_data.state == 'published' else '按你的研究相关度排序' }}</span>
+      <a href="{{ url_for('index', view='all', type='paper' if board.paper else '', days=days, scope='all', ecosystem=ecosystem, paper_scope=paper_scope, **edition_args) }}">查看全部 →</a>
+    </div>
+    <ol class="hot-list">
+    {% for item in board.ranking %}
+      {% set score_tier = 'score-high' if item.rank_score >= 85 else 'score-mid' if item.rank_score >= 70 else 'score-low' %}
+      <li class="hot-item {{ 'top-three' if loop.index <= 3 }} {{ 'is-read' if item.read }}" data-rank="{{ item.rank }}">
+        <span class="hot-number" aria-label="第 {{ item.rank }} 名">{{ '%02d'|format(item.rank) }}</span>
+        <div class="hot-body">
+          <div class="hot-item-heading">
+            <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.ai.title if item.ai else item.title }}</a></h3>
+            <strong class="ai-score {{ score_tier }}" aria-label="研究相关度 {{ item.rank_score }} 分">{{ item.rank_score }}<small>分</small></strong>
+          </div>
+          <div class="hot-tags">
+            <span class="hot-topic">{{ item.primary_topic }}</span>
+            <span class="reading-tag">{{ {'read':'建议精读','skim':'建议略读'}[item.ai.decision] }}</span>
+            {% if item.fresh %}<span class="fresh-tag">{{ '新收录' if board.paper and paper_scope == 'discovered' else '新进展' }}</span>{% endif %}
+            {% if '国内生态' in item.ecosystems %}<span class="domestic-tag">国内生态</span>{% endif %}
+          </div>
+          <p class="hot-takeaway">{{ item.ai.summary }}</p>
+          <p class="hot-relevance"><span>与你相关</span>{{ item.ai.reason }}</p>
+          <div class="hot-footer">
+            <div class="hot-meta"><span>{{ item.source }}</span><span>·</span><span>{{ item.stage }}</span><span>·</span><time title="{{ item.ranking_date_label }}">{{ item.ranking_date|localtime }}</time></div>
+            <div class="actions">
+              {% for action,label,value in [('read','已读' if item.read else '标为已读',0 if item.read else 1),('save','★ 已收藏' if item.important else '☆ 收藏',0 if item.important else 1)] %}
+              <form method="post" action="{{ url_for('entry') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_url" value="{{ item.feed_url }}"><input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="value" value="{{ value }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="text-button {{ 'selected' if action == 'save' and item.important }}" data-kbd-action="{{ action }}">{{ label }}</button></form>
+              {% endfor %}
+            </div>
+          </div>
+          <details class="hot-detail"><summary>原文与评估详情</summary><div class="hot-detail-content"><p class="original-title">原题：{{ item.title }}</p>{% include '_paper_note.html' %}<p><strong>建议核验：</strong>{{ item.ai.next_step }}</p><p class="hot-excerpt">{{ item.summary or '来源未提供摘要，请阅读原文。' }}</p><p class="ranking-footnote">依据标题与摘录评估 · 证据把握{{ {'high':'较高','medium':'中等','low':'较低'}[item.ai.confidence] }} · {{ item.date_label }} · 首次收录 {{ item.first_seen|localtime }}</p><div class="actions">{% for action,label,value in [('read','已读' if item.read else '标为已读',0 if item.read else 1),('save','★ 已收藏' if item.important else '☆ 收藏',0 if item.important else 1)] %}<form method="post" action="{{ url_for('entry') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_url" value="{{ item.feed_url }}"><input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="value" value="{{ value }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button class="text-button {{ 'selected' if action == 'save' and item.important }}">{{ label }}</button></form>{% endfor %}</div></div></details>
+        </div>
+      </li>
+    {% else %}
+      <li class="hot-empty"><span class="empty-mark" aria-hidden="true">◇</span><h3>{{ '还没有适合你的推荐' if ai_status.enabled else '开启你的个性化热榜' }}</h3><p>{% if not ai_status.enabled %}配置模型后，按你的研究方向挑选进展。{% elif board.pending %}有 {{ board.pending }} 条待评估，更新排名后再来看看。{% else %}试试月榜，或到完整资讯中探索。{% endif %}</p><a href="{{ url_for('personalization') if not ai_status.enabled else url_for('index', view='all', type='paper' if board.paper else '', days=days, scope='all', ecosystem=ecosystem, paper_scope=paper_scope) }}">{{ '配置模型' if not ai_status.enabled else '浏览全部资讯' }}</a></li>
+    {% endfor %}
+    </ol>
+    <div class="hot-board-footer"><span>{{ board.ranking|length }} 条精选</span><a href="{{ url_for('index', view='all', type='paper' if board.paper else '', unread=1, days=days, scope='all', ecosystem=ecosystem, paper_scope=paper_scope, **edition_args) }}">前往全部未读 →</a></div>
+  </section>
+  {% endfor %}
+  {% if active_board == 'models' %}{% include '_model_board.html' %}{% endif %}
+</div>
+
+<div class="inspection-panel" id="ranking-info-panel" popover role="dialog" aria-labelledby="ranking-info-title">
+  <header><h2 id="ranking-info-title">排名规则与来源状态</h2><button class="inspection-close" type="button" popovertarget="ranking-info-panel" popovertargetaction="hide" aria-label="关闭">{{ icon('close') }}</button></header>
+  {% if active_board != 'models' %}
+  <details class="ranking-rules"><summary>排名依据</summary><p>模型结合当前研究画像评估标题与短摘录，按个人相关度降序展示前 10 条。评分至少 50、建议精读或略读、证据把握中等或较高才会上榜。分数表示阅读优先级，不代表全文质量评审。</p></details>
+  {% endif %}
+  <details class="source-status-details"><summary>更新与来源{% if failed_count %}<span class="status-dot" aria-label="有来源采集失败"></span>{% endif %}</summary>
+    <p>{{ healthy_count }} / {{ automatic|length }} 个来源最近成功{% if failed_count %} · {{ failed_count }} 个失败{% endif %}</p>
+    <p>上次采集 {{ last_run.get('finished')|localtime }}<br>下次检查 {{ next_run|localtime }}</p>
+    {% if active_board != 'models' %}<p>已评估 {{ coverage.evaluated }} 条 · 待评估 {{ coverage.pending }} 条{% if coverage.awaiting %}<br>待补摘要 {{ coverage.awaiting }} 篇{% endif %}{% if coverage.uncertain %}<br>证据不足 {{ coverage.uncertain }} 条{% endif %}</p>{% endif %}
+  </details>
+  <div class="source-details-links"><a href="{{ url_for('sources') }}">查看信息源详情 →</a></div>
+</div>
+{% endblock %}

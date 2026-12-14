@@ -1,0 +1,19 @@
+<section class="hot-board" id="models" data-board="models" aria-labelledby="models-title">
+  <header class="hot-board-heading"><div><h2 id="models-title">{{ model_board.title }} <span>{{ edition.label if edition else '周榜' if days == 7 else '月榜' }}</span></h2></div><span class="board-edition">{{ model_board.count }} 条</span></header>
+  <div class="hot-board-subheading"><span>按发布类型与日期排序</span><a href="{{ url_for('index', view='all', type='model', days=days, scope='all', ecosystem=ecosystem, sort='latest', **edition_args) }}">查看全部</a></div>
+  <ol class="hot-list">
+    {% for item in model_board.ranking %}
+    <li class="hot-item {{ 'top-three' if loop.index <= 3 }}" data-rank="{{ item.rank }}">
+      <span class="hot-number" aria-label="第 {{ item.rank }} 名">{{ '%02d'|format(item.rank) }}</span>
+      <div class="hot-body">
+        <div class="hot-item-heading"><h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h3></div>
+        <div class="hot-tags"><span class="hot-topic">{{ item.model_family }}</span><span>{{ item.model_event }}</span></div>
+        {% if item.summary %}<p class="hot-takeaway">{{ item.summary|truncate(220) }}</p>{% endif %}
+        <div class="hot-meta"><span>{{ item.source }}</span><time>{{ item.date|localday }}</time></div>
+      </div>
+    </li>
+    {% else %}
+    <li class="hot-empty"><h3>本期暂无已收录的模型进展</h3>{% if days != 30 %}<p><a href="{{ browse_url(days=30, board='models') }}">查看模型月榜</a></p>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
